@@ -6,7 +6,7 @@
     <title>CUNEF · Aprendizaje Profundo · Tema 3 · Modelos generativos</title>
     <meta
       name="description"
-      content="Subtema 3.2 de Aprendizaje Profundo en CUNEF. Modelos generativos: generar vs discriminar, la idea adversaria de las GAN (generador vs discriminador, ruido latente z, juego minimax), y panorámica GAN/VAE/difusión con sus retos y ética."
+      content="Subtema 3.2 de Aprendizaje Profundo en CUNEF. Modelos generativos: generar vs discriminar, la idea adversaria de las GAN (generador vs discriminador, ruido latente z), la pérdida minimax y el truco no saturante, el entrenamiento por turnos, el espacio latente, mode collapse y remedios (DCGAN, WGAN), GAN condicional, evaluación (IS, FID), VAE vs GAN vs difusión y deepfakes. Con tres ejercicios para clase."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,7 +44,7 @@
           <div class="cover-meta">
             <div class="meta-block"><span class="meta-label">Asignatura</span><span class="meta-val">Aprendizaje Profundo</span></div>
             <div class="meta-block"><span class="meta-label">Tema</span><span class="meta-val">3.2 · Modelos generativos (GAN)</span></div>
-            <div class="meta-block"><span class="meta-label">Duración</span><span class="meta-val">~45 minutos</span></div>
+            <div class="meta-block"><span class="meta-label">Duración</span><span class="meta-val">~85 minutos</span></div>
             <div class="meta-block">
               <span class="meta-label">Profesor</span>
               <span class="meta-val">Óscar Sánchez Rueda</span>
@@ -82,15 +82,19 @@
       <!-- 01 — AGENDA -->
       <section class="slide" data-title="Agenda">
         <div class="slide-inner">
-          <span class="kicker">Agenda · ~45&nbsp;min</span>
+          <span class="kicker">Agenda · ~85&nbsp;min · 3 ejercicios</span>
           <h2 class="h2">Lo que vamos a ver.</h2>
           <ol class="agenda">
-            <li><span class="agenda-num">01</span><span class="agenda-time">12&prime;</span>
+            <li><span class="agenda-num">01</span><span class="agenda-time">10&prime;</span>
               <div><span class="agenda-title">Generar vs. discriminar</span><span class="agenda-desc">Aprender la frontera entre clases o aprender la distribución de los datos.</span></div></li>
             <li><span class="agenda-num">02</span><span class="agenda-time">18&prime;</span>
-              <div><span class="agenda-title">La idea adversaria</span><span class="agenda-desc">Dos redes en duelo: el falsificador y el detective. El juego minimax.</span></div></li>
-            <li><span class="agenda-num">03</span><span class="agenda-time">15&prime;</span>
-              <div><span class="agenda-title">Panorámica y retos</span><span class="agenda-desc">GAN, VAE y difusión; inestabilidad, mode collapse y ética.</span></div></li>
+              <div><span class="agenda-title">La idea adversaria</span><span class="agenda-desc">Dos redes en duelo, por dentro y en Keras. Ejercicio: cuenta los parámetros.</span></div></li>
+            <li><span class="agenda-num">03</span><span class="agenda-time">25&prime;</span>
+              <div><span class="agenda-title">La pérdida y el entrenamiento</span><span class="agenda-desc">El minimax, el truco no saturante y el bucle por turnos. Ejercicios: pérdidas y gradientes a mano.</span></div></li>
+            <li><span class="agenda-num">04</span><span class="agenda-time">15&prime;</span>
+              <div><span class="agenda-title">El latente y los tropiezos</span><span class="agenda-desc">Interpolar en z, mode collapse, pautas DCGAN, WGAN y GAN condicional.</span></div></li>
+            <li><span class="agenda-num">05</span><span class="agenda-time">17&prime;</span>
+              <div><span class="agenda-title">Medir, comparar y responder</span><span class="agenda-desc">IS y FID, VAE vs. GAN vs. difusión, usos y deepfakes.</span></div></li>
           </ol>
         </div>
       </section>
@@ -277,7 +281,101 @@
         </div>
       </section>
 
-      <!-- 09 — El equilibrio -->
+      <!-- 09 — Dentro de G y D -->
+      <section class="slide" data-title="Dentro de G y D">
+        <div class="slide-inner">
+          <span class="kicker">Dos redes normales y corrientes</span>
+          <h2 class="h2">Dentro del generador y del <em>discriminador</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># G: ruido → imagen 28×28</span><br />
+              G = keras.Sequential([<br />
+              &nbsp;&nbsp;keras.Input(shape=(<span class="c-kw">100</span>,)),<br />
+              &nbsp;&nbsp;layers.Dense(<span class="c-kw">128</span>, activation=<span class="c-str">"relu"</span>),<br />
+              &nbsp;&nbsp;layers.Dense(<span class="c-kw">784</span>, activation=<span class="c-str">"tanh"</span>),<br />
+              &nbsp;&nbsp;layers.Reshape((<span class="c-kw">28</span>, <span class="c-kw">28</span>, <span class="c-kw">1</span>))])<br />
+              <br />
+              <span class="c-com"># salida en [−1, 1]</span><br />
+              <span class="c-com"># reales: x / 127.5 − 1</span>
+            </div>
+            <div class="code-block">
+              <span class="c-com"># D: imagen → P(real)</span><br />
+              D = keras.Sequential([<br />
+              &nbsp;&nbsp;keras.Input(shape=(<span class="c-kw">28</span>, <span class="c-kw">28</span>, <span class="c-kw">1</span>)),<br />
+              &nbsp;&nbsp;layers.Flatten(),<br />
+              &nbsp;&nbsp;layers.Dense(<span class="c-kw">128</span>, activation=<span class="c-str">"relu"</span>),<br />
+              &nbsp;&nbsp;layers.Dense(<span class="c-kw">1</span>, activation=<span class="c-str">"sigmoid"</span>)])<br />
+              <br />
+              <span class="c-com"># binario: real 1, falsa 0</span>
+            </div>
+          </div>
+          <p class="note">
+            El <strong>generador</strong> va «al revés» que un clasificador: de
+            pocos números (z) a muchos (784 píxeles). El
+            <strong>discriminador</strong> es un clasificador binario como los
+            del Tema 2. Lo nuevo no son las redes, es <em>cómo se entrenan juntas</em>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 10 — Ejercicio A: cuenta los parámetros -->
+      <section class="slide slide-exercise" data-title="Cuenta los parámetros">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio A · individual, 5 minutos</span>
+          <h2 class="h2 h2-ex">¿Cuántos parámetros tiene la <em>GAN</em>?</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot"></span>Las dos redes de la slide anterior</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">G: z (100) → Dense 128 → Dense 784 (tanh)</span>
+                <span class="pt-c">D: 784 píxeles → Dense 128 → Dense 1 (sigmoid)</span>
+                <span class="pt-f">Dense de n a m → n·m pesos + m sesgos</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Parámetros de cada capa <code>Dense</code> del <strong>generador</strong> y su total.</li>
+                <li>b) Total del <strong>discriminador</strong>. ¿Cuál de las dos redes es más grande?</li>
+                <li>c) Si reducimos el ruido z de 100 a <strong>20</strong> dimensiones, ¿cuántos parámetros ahorramos?</li>
+                <li>d) ¿Por qué <code>tanh</code> a la salida de G y <code>sigmoid</code> a la salida de D?</li>
+              </ul>
+              <p class="note">Recuerda: <code>Flatten</code> y <code>Reshape</code> no tienen parámetros.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 — Solución A -->
+      <section class="slide" data-title="Solución · parámetros">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio A · soluciones</span>
+          <h2 class="h2">Las <em>cuentas</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>pesos + sesgos, capa a capa</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) 100·128 + 128 = 12.928</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;128·784 + 784 = 101.136</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;generador = 114.064</span>
+                <span class="pt-c">b) 784·128 + 128 = 100.480</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;128·1 + 1 = 129</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;discriminador = 100.609</span>
+                <span class="pt-t">&nbsp;&nbsp;&nbsp;juntas = 214.673</span>
+                <span class="pt-f">c) ahorro = (100 − 20)·128 = 10.240</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a–b) Son casi <em>simétricas</em>: la capa grande (128 ↔ 784) domina en las dos. G es algo mayor porque su última capa tiene 784 sesgos.</li>
+                <li>c) Solo cambia la primera capa de G. Un z más pequeño ahorra poco, pero da al generador menos «botones» para variar sus imágenes.</li>
+                <li>d) <code>tanh</code> saca valores en [−1, 1], el mismo rango que las imágenes reales escaladas: si no coincidieran, D distinguiría por la escala sin mirar el contenido. <code>sigmoid</code> da una probabilidad de «real» entre 0 y 1.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 — El equilibrio -->
       <section class="slide" data-title="El equilibrio">
         <div class="slide-inner">
           <span class="kicker">¿Cuándo para el duelo?</span>
@@ -308,49 +406,456 @@
         </div>
       </section>
 
-      <!-- 10 — Intuición del entrenamiento -->
-      <section class="slide" data-title="Intuición del entrenamiento">
-        <div class="slide-inner">
-          <span class="kicker">¿Cómo aprende el falsificador?</span>
-          <h2 class="h2">Gradientes que <em>enseñan</em> a engañar.</h2>
-          <p class="lead">
-            El discriminador, al juzgar, le dice al generador <em>en qué
-            dirección</em> cambiar para parecer más real. Esa señal viaja como
-            <strong>gradiente</strong> (Tema 2 · Entrenamiento) y empuja al
-            generador hacia lo que engaña al detective.
+      <!-- ============================================================ -->
+      <!-- 13 — DIVISOR 3 · LA PÉRDIDA Y EL ENTRENAMIENTO -->
+      <!-- ============================================================ -->
+      <section class="slide slide-divider" data-title="La pérdida y el entrenamiento">
+        <div class="divider-inner">
+          <span class="divider-num">— 03 —</span>
+          <h2 class="divider-title">La pérdida y el<br /><em>entrenamiento</em>.</h2>
+          <p class="divider-sub">
+            «Competir» hay que escribirlo como una función que se pueda
+            optimizar con gradientes. Una fórmula, dos jugadores y un bucle
+            por turnos.
           </p>
+        </div>
+      </section>
+
+      <!-- 14 — El objetivo minimax -->
+      <section class="slide" data-title="El objetivo minimax">
+        <div class="slide-inner">
+          <span class="kicker">El juego, en una fórmula</span>
+          <h2 class="h2">Una función, dos <em>jugadores</em>.</h2>
+          <div class="fn-formula" style="font-family: var(--mono); font-size: 19px; color: var(--accent-deep); text-align: center; padding: 12px 0; margin: 6px 0 4px; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line)">
+            min<sub>G</sub> max<sub>D</sub> &nbsp;V(D, G) = media[ ln D(x) ] + media[ ln(1 − D(G(z))) ]
+          </div>
+          <div class="fn-grid fn-grid-3">
+            <div class="fn-card">
+              <h4>ln D(x) · las reales</h4>
+              <div class="fn-formula">D(x) → 1 &nbsp;⇒&nbsp; ln 1 = 0</div>
+              <p>D quiere decir «real» a las imágenes reales. Cuanto más se acerca D(x) a 1, mayor (menos negativo) es este término.</p>
+              <span class="fn-use">→ solo depende de D</span>
+            </div>
+            <div class="fn-card">
+              <h4>ln(1 − D(G(z))) · las falsas</h4>
+              <div class="fn-formula">D quiere D(G(z)) → 0 · G quiere → 1</div>
+              <p>Aquí se pelean: D quiere rechazar las falsas; G quiere que D las acepte, y eso hace caer el término hacia −∞.</p>
+              <span class="fn-use">→ el campo de batalla</span>
+            </div>
+            <div class="fn-card">
+              <h4>max<sub>D</sub> · min<sub>G</sub></h4>
+              <div class="fn-formula">D sube V · G baja V</div>
+              <p>D maximiza V (acertar). G minimiza V, pero solo controla el segundo término: no puede tocar las imágenes reales.</p>
+              <span class="fn-use">→ por eso «minimax»</span>
+            </div>
+          </div>
+          <p class="note">
+            Para D, maximizar V es exactamente <strong>minimizar la entropía
+            cruzada binaria</strong> con etiqueta 1 para las reales y 0 para las
+            falsas: <code>L_D = −ln D(x) − ln(1 − D(G(z)))</code>. Si D acierta
+            seguro, L_D ≈ 0; en el equilibrio (D = 0,5 en todo), L_D = 2·ln 2 ≈ 1,39.
+          </p>
+        </div>
+      </section>
+
+      <!-- 15 — El truco no saturante -->
+      <section class="slide" data-title="El truco no saturante">
+        <div class="slide-inner">
+          <span class="kicker">Lo que minimiza el generador</span>
+          <h2 class="h2">El truco <em>no saturante</em>.</h2>
           <div class="two-col">
-            <p class="lead">
-              Se alternan: un paso mejora al discriminador (detectar mejor), otro
-              mejora al generador (engañar mejor). Turnándose, <em>ambos</em>
-              suben de nivel.
-            </p>
-            <p class="note">
-              No hay etiqueta «esto es un 7»: la única guía es <strong>«¿coló o no
-              coló?»</strong>. De ahí la fuerza —y la fragilidad— del método.
-            </p>
+            <svg viewBox="0 0 360 260" style="width:100%; height:auto" role="img" aria-label="Pérdida saturante ln(1−D) casi plana cerca de D=0 frente a pérdida no saturante −ln D muy empinada cerca de D=0">
+              <g font-family="JetBrains Mono" font-size="11" fill="#7c80a6">
+                <path d="M50 18 V232" stroke="#c9c3b3"/>
+                <path d="M50 125 H345" stroke="#c9c3b3"/>
+                <text x="44" y="129" text-anchor="end">0</text>
+                <text x="44" y="29" text-anchor="end">3</text>
+                <text x="44" y="225" text-anchor="end">−3</text>
+                <text x="340" y="250" text-anchor="end">D(G(z)) → 1</text>
+                <text x="52" y="250">0</text>
+                <path d="M61.6 22.0 L67.4 35.0 L73.2 44.2 L79.0 51.3 L84.8 57.2 L90.6 62.1 L96.4 66.4 L102.2 70.1 L108.0 73.5 L113.8 76.5 L125.1 81.8 L136.4 86.2 L147.7 90.2 L159.0 93.7 L170.3 96.8 L181.6 99.7 L192.9 102.3 L204.2 104.8 L215.5 107.0 L226.7 109.2 L238.0 111.1 L249.3 113.0 L260.6 114.8 L271.9 116.4 L283.2 118.0 L294.5 119.5 L305.8 121.0 L317.1 122.4 L328.4 123.7" fill="none" stroke="#0796a3" stroke-width="2.5"/>
+                <path d="M61.6 126.3 L67.4 127.0 L73.2 127.7 L79.0 128.4 L84.8 129.1 L90.6 129.8 L96.4 130.6 L102.2 131.4 L108.0 132.1 L113.8 133.0 L125.1 134.6 L136.4 136.3 L147.7 138.1 L159.0 140.1 L170.3 142.1 L181.6 144.3 L192.9 146.7 L204.2 149.3 L215.5 152.0 L226.7 155.1 L238.0 158.5 L249.3 162.2 L260.6 166.5 L271.9 171.4 L283.2 177.2 L294.5 184.3 L305.8 193.4 L317.1 206.2 L328.4 228.0" fill="none" stroke="#ff5700" stroke-width="2.5"/>
+                <text x="150" y="72" fill="#0796a3">no saturante: −ln D</text>
+                <text x="64" y="176" fill="#ff5700">saturante: ln(1 − D)</text>
+                <rect x="52" y="14" width="40" height="222" fill="#ff5700" opacity="0.07"/>
+                <text x="96" y="232" fill="#c8410f" font-family="Inter Tight" font-style="italic">al principio, aquí</text>
+              </g>
+            </svg>
+            <div>
+              <p class="lead">
+                Al principio G es malo y D lo caza: <strong>D(G(z)) ≈ 0</strong>.
+                Justo ahí la pérdida original <code>ln(1 − D(G(z)))</code> es
+                <em>casi plana</em>: el generador apenas recibe gradiente cuando
+                más lo necesita.
+              </p>
+              <ul class="neuron-notes">
+                <li><strong>Truco:</strong> en vez de minimizar ln(1 − D(G(z))), G minimiza <code style="white-space:nowrap">L_G = −ln D(G(z))</code>.</li>
+                <li>Mismo objetivo (que D se equivoque), pero la curva es <em>empinada</em> cuando G va mal.</li>
+                <li>En código es una línea: entrenar G con sus falsas etiquetadas como <strong>«reales» (1)</strong>.</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 11 — DIVISOR 3 -->
-      <section class="slide slide-divider" data-title="Panorámica y retos">
+      <!-- 16 — El bucle por turnos -->
+      <section class="slide" data-title="El bucle por turnos">
+        <div class="slide-inner">
+          <span class="kicker">Un paso de entrenamiento</span>
+          <h2 class="h2">El bucle, <em>por turnos</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># para cada lote de imágenes reales x</span><br />
+              <span class="c-com"># 1) turno de D (G congelado)</span><br />
+              z = ruido(lote, <span class="c-kw">100</span>)<br />
+              falsas = G(z)<br />
+              L_D = bce(<span class="c-kw">1</span>, D(x)) + bce(<span class="c-kw">0</span>, D(falsas))<br />
+              actualizar solo los pesos de D<br />
+              <br />
+              <span class="c-com"># 2) turno de G (D congelado)</span><br />
+              z = ruido(lote, <span class="c-kw">100</span>) <span class="c-com"># nuevo</span><br />
+              L_G = bce(<span class="c-kw">1</span>, D(G(z))) <span class="c-com"># = −ln D(G(z))</span><br />
+              actualizar solo los pesos de G
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li><strong>Congelar</strong>: en el turno de G el gradiente <em>atraviesa</em> D (Tema 2 · backprop) para llegar a G, pero los pesos de D no se tocan.</li>
+                <li>D aprende a detectar; G aprende de lo que D ha detectado. Turnándose, <em>ambos</em> suben de nivel.</li>
+                <li>Receta habitual: Adam con <strong>lr = 0,0002</strong> y <strong>β₁ = 0,5</strong> para las dos redes.</li>
+                <li>No hay etiqueta «esto es un 7»: la única guía es <strong>«¿coló o no coló?»</strong>.</li>
+              </ul>
+              <p class="note">
+                Las pérdidas <em>no bajan a cero</em>: en el equilibrio rondan
+                L_D ≈ 1,39 y L_G ≈ 0,69. Para saber si va bien, mira las imágenes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 — Ejercicio B: las pérdidas a mano -->
+      <section class="slide slide-exercise" data-title="Calcula las pérdidas">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio B · individual, 6 minutos</span>
+          <h2 class="h2 h2-ex">Las pérdidas de una GAN, <em>a mano</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot"></span>Un paso de entrenamiento</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">imagen real x → D(x) = 0,8</span>
+                <span class="pt-c">imagen falsa G(z) → D(G(z)) = 0,3</span>
+                <span class="pt-c">L_D = −ln D(x) − ln(1 − D(G(z)))</span>
+                <span class="pt-f">L_G = −ln D(G(z)) (no saturante)</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Calcula los dos términos de <strong>L_D</strong> y su suma. ¿Cuál pesa más? ¿Por qué?</li>
+                <li>b) Calcula <strong>L_G</strong>.</li>
+                <li>c) ¿Cuánto valdrían L_D y L_G en el <strong>equilibrio</strong>, con D = 0,5 para las dos imágenes?</li>
+                <li>d) Tras un paso de D, ¿hacia dónde se mueven D(x) y D(G(z))? ¿Y tras un paso de G?</li>
+              </ul>
+              <p class="note">Calculadora: ln 0,8 ≈ −0,223 · ln 0,7 ≈ −0,357 · ln 0,3 ≈ −1,204 · ln 0,5 ≈ −0,693.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18 — Solución B -->
+      <section class="slide" data-title="Solución · pérdidas">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio B · soluciones</span>
+          <h2 class="h2">Las <em>cuentas</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>D(x) = 0,8 · D(G(z)) = 0,3</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) real: −ln 0,8 = 0,223</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;falsa: −ln(1 − 0,3) = −ln 0,7 = 0,357</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;L_D = 0,223 + 0,357 = 0,580</span>
+                <span class="pt-c">b) L_G = −ln 0,3 = 1,204</span>
+                <span class="pt-t">c) equilibrio: L_D = 2·0,693 = 1,386 · L_G = 0,693</span>
+                <span class="pt-f">d) paso de D: D(x)↑ y D(G(z))↓ · paso de G: D(G(z))↑</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Pesa más la <strong>falsa</strong>: D solo está un 70 % seguro de que es falsa, frente al 80 % de que la real es real. (Si se promedia en vez de sumar, L_D = 0,290.)</li>
+                <li>b) L_G es alta: D aún rechaza la falsa con bastante seguridad, así que G tiene mucho que aprender.</li>
+                <li>c) Ni D ni G llegan a cero: en el equilibrio D adivina a cara o cruz. <em>Que la pérdida no baje no significa que no aprenda.</em></li>
+                <li>d) Lo que una red gana, la otra lo pierde: las dos pérdidas tiran de D(G(z)) en sentidos opuestos.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 19 — Ejercicio C: saturante vs no saturante -->
+      <section class="slide slide-exercise" data-title="Saturante vs no saturante">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio C · por parejas, 6 minutos</span>
+          <h2 class="h2 h2-ex">¿Cuánto <em>empuja</em> cada pérdida?</h2>
+          <p class="lead">
+            Al principio del entrenamiento el generador es malo y el
+            discriminador lo detecta: <strong>D(G(z)) = 0,05</strong>. Llama
+            D = D(G(z)) y compara las dos versiones de la pérdida de G.
+          </p>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot"></span>Dos formas de escribir lo mismo</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">saturante: L = ln(1 − D) → derivada −1 / (1 − D)</span>
+                <span class="pt-f">no saturante: L = −ln D → derivada −1 / D</span>
+              </div></div>
+            </div>
+            <ul class="neuron-notes">
+              <li>a) Calcula el <strong>valor</strong> de cada pérdida en D = 0,05.</li>
+              <li>b) Calcula la <strong>derivada</strong> de cada una respecto a D.</li>
+              <li>c) ¿Cuántas veces más fuerte es el empujón no saturante?</li>
+              <li>d) Repite b) con <strong>D = 0,9</strong> (G ya engaña). ¿Es un problema?</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 20 — Solución C -->
+      <section class="slide" data-title="Solución · gradientes">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio C · soluciones</span>
+          <h2 class="h2">Un empujón <em>19 veces</em> mayor.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>D = D(G(z))</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) saturante: ln 0,95 = −0,051</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;no saturante: −ln 0,05 = 3,00</span>
+                <span class="pt-c">b) saturante: −1 / 0,95 = −1,05</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;no saturante: −1 / 0,05 = −20</span>
+                <span class="pt-t">c) 20 / 1,05 = 19 veces más fuerte</span>
+                <span class="pt-f">d) D = 0,9: saturante −10 · no saturante −1,11</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>El <strong>signo</strong> es el mismo en las dos: subir D(G(z)) baja la pérdida. La diferencia está en el <em>tamaño</em>.</li>
+                <li>Con la saturante, cuando D rechaza las falsas el gradiente es pequeño (~1): G se queda casi parado al principio.</li>
+                <li>d) Al final se invierte, pero da igual: con D = 0,9 el generador <em>ya</em> engaña. Lo importante es aprender bien al arrancar.</li>
+              </ul>
+              <p class="note">
+                Por eso casi todas las GAN usan la versión no saturante: no basta
+                con apuntar en la buena dirección, hay que dar <em>gradientes
+                útiles donde empieza el entrenamiento</em>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 21 — DIVISOR 4 · EL LATENTE Y LOS TROPIEZOS -->
+      <!-- ============================================================ -->
+      <section class="slide slide-divider" data-title="El latente y los tropiezos">
         <div class="divider-inner">
-          <span class="divider-num">— 03 —</span>
-          <h2 class="divider-title">Panorámica<br />y <em>retos</em>.</h2>
+          <span class="divider-num">— 04 —</span>
+          <h2 class="divider-title">El latente<br />y los <em>tropiezos</em>.</h2>
           <p class="divider-sub">
-            Las GAN no están solas en la familia generativa. Y generar bien tiene
-            trampas técnicas… y responsabilidades.
+            Qué ha aprendido el generador en su espacio z, cuándo se rompe el
+            duelo, cómo se arregla y cómo pedirle <em>qué</em> generar.
           </p>
         </div>
       </section>
 
-      <!-- 12 — La familia generativa -->
+      <!-- 22 — Espacio latente e interpolación -->
+      <section class="slide" data-title="Espacio latente">
+        <div class="slide-inner">
+          <span class="kicker">El mapa que G ha aprendido</span>
+          <h2 class="h2">Pasear por el <em>espacio latente</em>.</h2>
+          <svg viewBox="0 0 760 140" style="width:100%; height:auto; margin: 2px 0 8px" role="img" aria-label="Interpolación de z1 a z2: un 1 se transforma gradualmente en un 7">
+            <g font-family="JetBrains Mono" font-size="12" text-anchor="middle">
+              <path d="M90 60 H670" stroke="#c9c3b3" stroke-dasharray="4,4"/>
+              <rect x="50" y="18" width="80" height="84" rx="6" fill="#1a1f6c"/>
+              <rect x="195" y="18" width="80" height="84" rx="6" fill="#1a1f6c"/>
+              <rect x="340" y="18" width="80" height="84" rx="6" fill="#1a1f6c"/>
+              <rect x="485" y="18" width="80" height="84" rx="6" fill="#1a1f6c"/>
+              <rect x="630" y="18" width="80" height="84" rx="6" fill="#1a1f6c"/>
+              <g font-family="Taviraj" font-size="62" fill="#fff">
+                <text x="90" y="82">1</text>
+                <text x="235" y="82" opacity="0.75">1</text><text x="235" y="82" opacity="0.25">7</text>
+                <text x="380" y="82" opacity="0.5">1</text><text x="380" y="82" opacity="0.5">7</text>
+                <text x="525" y="82" opacity="0.25">1</text><text x="525" y="82" opacity="0.75">7</text>
+                <text x="670" y="82">7</text>
+              </g>
+              <g fill="#7c80a6">
+                <text x="90" y="124">α = 0 · z₁</text><text x="235" y="124">α = 0,25</text><text x="380" y="124">α = 0,5</text><text x="525" y="124">α = 0,75</text><text x="670" y="124">α = 1 · z₂</text>
+              </g>
+            </g>
+          </svg>
+          <div class="two-col">
+            <div>
+              <p class="lead">
+                Cada z es un punto de un mapa. Si recorres la recta entre dos
+                puntos, <code style="white-space:nowrap">z(α) = (1 − α)·z₁ + α·z₂</code>, y las imágenes cambian
+                <em>suavemente</em>, el generador ha aprendido estructura, no ha
+                memorizado.
+              </p>
+            </div>
+            <ul class="neuron-notes">
+              <li>Ejemplo: z₁ = (1, −2, 0,5), z₂ = (−1, 2, 1,5) → en α = 0,5, z = (0, 0, 1).</li>
+              <li><strong>Aritmética de vectores</strong> (DCGAN, 2015): «hombre con gafas» − «hombre» + «mujer» ≈ «mujer con gafas».</li>
+              <li>Igual que el latente del autoencoder de 3.1, pero aquí nadie lo ordena a propósito: lo ordena la competición.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 23 — Los retos técnicos -->
+      <section class="slide" data-title="Retos técnicos">
+        <div class="slide-inner">
+          <span class="kicker">Entrenar una GAN es difícil</span>
+          <h2 class="h2">Cuando el duelo <em>se rompe</em>.</h2>
+          <div class="flow">
+            <div class="flow-card">
+              <h3>Inestabilidad</h3>
+              <p>El equilibrio entre las dos redes es <em>frágil</em>.</p>
+              <ul class="neuron-notes"><li>Si el discriminador gana demasiado, el generador deja de recibir señal útil.</li><li>El entrenamiento puede oscilar sin converger.</li></ul>
+            </div>
+            <div class="flow-card">
+              <h3>Mode collapse</h3>
+              <p>El generador se <em>atasca</em> en unas pocas muestras.</p>
+              <ul class="neuron-notes"><li>Encuentra un «truco» que engaña y lo repite siempre.</li><li>Genera variedad pobre: muchos 7 casi idénticos.</li></ul>
+            </div>
+          </div>
+          <p class="note">
+            Por eso entrenar GAN tiene fama de <strong>artesanía</strong>: mucho
+            ajuste fino para mantener a los dos rivales <em>parejos</em>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 24 — Remedios -->
+      <section class="slide" data-title="Remedios">
+        <div class="slide-inner">
+          <span class="kicker">Mantener a los rivales parejos</span>
+          <h2 class="h2">Remedios: <em>DCGAN</em>, WGAN y trucos.</h2>
+          <div class="fn-grid fn-grid-3">
+            <div class="fn-card">
+              <h4>Pautas DCGAN (2015)</h4>
+              <div class="fn-formula">convoluciones, sin pooling</div>
+              <p>G sube de tamaño con convoluciones transpuestas; D baja con stride. BatchNorm, ReLU en G, LeakyReLU en D, tanh a la salida. Adam con lr 0,0002 y β₁ 0,5.</p>
+              <span class="fn-use">→ la receta que hizo estables las GAN</span>
+            </div>
+            <div class="fn-card">
+              <h4>WGAN (2017), la idea</h4>
+              <div class="fn-formula">detective → crítico que puntúa</div>
+              <p>D deja de dar una probabilidad y da una <em>puntuación</em> (sin sigmoid). Mide cuánto hay que «mover» la distribución falsa para convertirla en la real. Da gradiente útil aunque el crítico vaya ganando.</p>
+              <span class="fn-use">→ su pérdida sí sigue a la calidad</span>
+            </div>
+            <div class="fn-card">
+              <h4>Trucos de taller</h4>
+              <div class="fn-formula">pequeños ajustes, gran efecto</div>
+              <p>Pérdida no saturante; etiquetas reales a 0,9 en vez de 1 (<em>label smoothing</em>); D con menos capacidad o menos pasos; ver lotes enteros para detectar repeticiones (<em>minibatch discrimination</em>).</p>
+              <span class="fn-use">→ y guardar checkpoints</span>
+            </div>
+          </div>
+          <p class="note">
+            Diagnóstico rápido: si <strong>L_D cae a 0</strong> y L_G no para de
+            subir, D es demasiado fuerte. Si las muestras son nítidas pero
+            <strong>todas iguales</strong>, es mode collapse: vigila la variedad,
+            no solo la pérdida.
+          </p>
+        </div>
+      </section>
+
+      <!-- 25 — GAN condicional -->
+      <section class="slide" data-title="GAN condicional">
+        <div class="slide-inner">
+          <span class="kicker">Decirle qué generar</span>
+          <h2 class="h2">GAN <em>condicional</em>: «dibújame un 7», de verdad.</h2>
+          <div class="two-col">
+            <div>
+              <p class="lead">
+                Una GAN normal genera <em>un dígito cualquiera</em>: no eliges
+                cuál. La <strong>cGAN</strong> le da a las dos redes una pista
+                extra, la etiqueta <strong>y</strong>.
+              </p>
+              <ul class="neuron-notes">
+                <li><strong>G(z, y)</strong>: ruido + «quiero un 7» → un 7 inédito.</li>
+                <li><strong>D(x, y)</strong>: «¿es real <em>y</em> es un 7?». Un 3 perfecto etiquetado como 7 se rechaza.</li>
+                <li>y suele entrar como <em>one-hot</em> (o embedding) concatenado a z y a la imagen.</li>
+              </ul>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>La misma idea, más lejos</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">y = clase → genera un dígito concreto</span>
+                <span class="pt-c">y = boceto → foto (pix2pix)</span>
+                <span class="pt-c">y = foto de día → foto de noche</span>
+                <span class="pt-f">y = texto → imagen (hoy, sobre todo difusión)</span>
+              </div></div>
+            </div>
+          </div>
+          <p class="note">
+            Al condicionar, la «z» se encarga de <em>cómo</em> (grosor,
+            inclinación) y la «y» de <em>qué</em> (qué dígito). Es también un
+            remedio parcial contra el mode collapse: cada clase tiene que salir.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 26 — DIVISOR 5 · MEDIR, COMPARAR Y RESPONDER -->
+      <!-- ============================================================ -->
+      <section class="slide slide-divider" data-title="Medir, comparar y responder">
+        <div class="divider-inner">
+          <span class="divider-num">— 05 —</span>
+          <h2 class="divider-title">Medir, comparar<br />y <em>responder</em>.</h2>
+          <p class="divider-sub">
+            Cómo se puntúa una imagen inventada, dónde encaja la GAN en la
+            familia generativa y qué responsabilidades trae generar.
+          </p>
+        </div>
+      </section>
+
+      <!-- 27 — Evaluar lo generado -->
+      <section class="slide" data-title="IS y FID">
+        <div class="slide-inner">
+          <span class="kicker">¿Cómo se pone nota a algo que no existía?</span>
+          <h2 class="h2">Evaluar lo generado: <em>IS</em> y <em>FID</em>.</h2>
+          <div class="fn-grid fn-grid-3">
+            <div class="fn-card">
+              <h4>A ojo (humanos)</h4>
+              <div class="fn-formula">«¿real o generada?»</div>
+              <p>Lo más fiable para la calidad percibida, pero lento, caro y subjetivo. Y no ve bien la variedad.</p>
+              <span class="fn-use">→ referencia, no rutina</span>
+            </div>
+            <div class="fn-card">
+              <h4>Inception Score (IS)</h4>
+              <div class="fn-formula">más alto = mejor</div>
+              <p>Un clasificador ya entrenado mira las imágenes generadas. Alto si cada imagen se clasifica <em>con seguridad</em> (calidad) y las clases salen <em>variadas</em> (diversidad).</p>
+              <span class="fn-use">→ no mira las imágenes reales</span>
+            </div>
+            <div class="fn-card">
+              <h4>FID</h4>
+              <div class="fn-formula">más bajo = mejor · 0 = idénticas</div>
+              <p>Pasa reales y generadas por la misma red, resume cada grupo con su media y su dispersión, y mide la <em>distancia</em> entre los dos resúmenes.</p>
+              <span class="fn-use">→ el estándar actual</span>
+            </div>
+          </div>
+          <p class="note">
+            Con <strong>mode collapse</strong> las generadas tienen poca
+            dispersión: su resumen se aleja del de las reales y el
+            <strong>FID sube</strong>. Por eso FID castiga a la vez la mala
+            calidad y la falta de variedad.
+          </p>
+        </div>
+      </section>
+
+      <!-- 28 — La familia generativa -->
       <section class="slide" data-title="La familia generativa">
         <div class="slide-inner">
           <span class="kicker">GAN no es la única vía</span>
           <h2 class="h2">GAN, VAE y <em>difusión</em>.</h2>
-          <div class="fn-grid">
+          <div class="fn-grid fn-grid-3">
             <div class="fn-card">
               <h4>GAN</h4>
               <div class="fn-formula">generador vs. discriminador</div>
@@ -379,35 +884,45 @@
         </div>
       </section>
 
-      <!-- 13 — Los retos técnicos -->
-      <section class="slide" data-title="Retos técnicos">
+      <!-- 29 — VAE vs GAN vs difusión -->
+      <section class="slide" data-title="VAE vs GAN vs difusión">
         <div class="slide-inner">
-          <span class="kicker">Entrenar una GAN es difícil</span>
-          <h2 class="h2">Cuando el duelo <em>se rompe</em>.</h2>
-          <div class="flow">
-            <div class="flow-card">
-              <h3>Inestabilidad</h3>
-              <p>El equilibrio entre las dos redes es <em>frágil</em>.</p>
-              <ul class="neuron-notes"><li>Si el discriminador gana demasiado, el generador deja de recibir señal útil.</li><li>El entrenamiento puede oscilar sin converger.</li></ul>
+          <span class="kicker">Tres familias, cara a cara</span>
+          <h2 class="h2">¿GAN, VAE o <em>difusión</em>?</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>criterio · GAN · VAE · difusión</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">nitidez · muy alta · algo borrosa · muy alta</span>
+                <span class="pt-c">variedad · riesgo de colapso · buena · muy buena</span>
+                <span class="pt-c">entrenamiento · delicado · estable · estable</span>
+                <span class="pt-c">generar · 1 pasada · 1 pasada · decenas de pasos</span>
+                <span class="pt-c">latente · z sin orden explícito · ordenado · el propio ruido</span>
+                <span class="pt-f">pérdida · minimax · reconstrucción + KL · quitar ruido</span>
+              </div></div>
             </div>
-            <div class="flow-card">
-              <h3>Mode collapse</h3>
-              <p>El generador se <em>atasca</em> en unas pocas muestras.</p>
-              <ul class="neuron-notes"><li>Encuentra un «truco» que engaña y lo repite siempre.</li><li>Genera variedad pobre: muchos 7 casi idénticos.</li></ul>
+            <div>
+              <p class="lead">
+                El «trilema» generativo: <strong>calidad</strong>,
+                <strong>variedad</strong> y <strong>rapidez</strong>. Cada familia
+                sacrifica una.
+              </p>
+              <ul class="neuron-notes">
+                <li><strong>GAN</strong>: calidad y rapidez → tiempo real, super-resolución, vídeo en directo.</li>
+                <li><strong>VAE</strong>: variedad y rapidez → latentes útiles, compresión, detección de anomalías.</li>
+                <li><strong>Difusión</strong>: calidad y variedad → texto a imagen; más lenta al generar.</li>
+              </ul>
+              <p class="note">No compiten del todo: muchos sistemas actuales hacen la difusión <em>dentro</em> del latente de un autoencoder.</p>
             </div>
           </div>
-          <p class="note">
-            Por eso entrenar GAN tiene fama de <strong>artesanía</strong>: mucho
-            ajuste fino para mantener a los dos rivales <em>parejos</em>.
-          </p>
         </div>
       </section>
 
-      <!-- 14 — Usos y ética -->
-      <section class="slide slide-exercise" data-title="Usos y ética">
+      <!-- 30 — Usos y ética -->
+      <section class="slide" data-title="Usos y ética">
         <div class="slide-inner">
-          <span class="kicker kicker-ex">Poder… y responsabilidad</span>
-          <h2 class="h2 h2-ex">Para qué sirve, y a qué <em>obliga</em>.</h2>
+          <span class="kicker">Poder… y responsabilidad</span>
+          <h2 class="h2">Para qué sirve, y a qué <em>obliga</em>.</h2>
           <div class="two-col">
             <div>
               <p class="lead">
@@ -434,15 +949,50 @@
         </div>
       </section>
 
-      <!-- 15 — Ideas -->
+      <!-- 31 — Deepfakes -->
+      <section class="slide" data-title="Deepfakes">
+        <div class="slide-inner">
+          <span class="kicker">El lado oscuro del generador</span>
+          <h2 class="h2">Deepfakes: <em>riesgos</em> y defensas.</h2>
+          <div class="flow">
+            <div class="flow-card">
+              <h3>Riesgos</h3>
+              <p>Caras, voces y vídeos falsos de personas <em>reales</em>.</p>
+              <ul class="neuron-notes">
+                <li>Desinformación: un político «dice» lo que nunca dijo.</li>
+                <li>Fraude: la voz del director pide una transferencia urgente.</li>
+                <li>Contenido íntimo sin consentimiento y acoso.</li>
+                <li>El «dividendo del mentiroso»: negar un vídeo <em>real</em> diciendo que es falso.</li>
+              </ul>
+            </div>
+            <div class="flow-card">
+              <h3>Defensas</h3>
+              <p>Ninguna basta sola: se combinan.</p>
+              <ul class="neuron-notes">
+                <li>Marcas de agua y metadatos de procedencia (C2PA) en lo generado.</li>
+                <li>Detectores… que son, otra vez, un <em>discriminador</em>: carrera sin fin.</li>
+                <li>Regulación: el Reglamento europeo de IA obliga a etiquetar los deepfakes.</li>
+                <li>Criterio: contrastar la fuente antes de compartir.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="note">
+            Ironía de fondo: cada detector mejor sirve para entrenar un
+            generador mejor. Es el <strong>mismo duelo de la GAN</strong>,
+            jugado a escala social.
+          </p>
+        </div>
+      </section>
+
+      <!-- 32 — Ideas -->
       <section class="slide" data-title="Ideas">
         <div class="slide-inner">
           <span class="kicker">Resumen del Tema 3 · Modelos generativos</span>
           <h2 class="h2">Ideas para <em>llevarte</em>.</h2>
           <div class="close-grid">
-            <div class="close-item"><span class="close-num">01 · EL OBJETIVO</span><h3>Generar = distribución</h3><p>Discriminar aprende la frontera; generar aprende la distribución de los datos para crear ejemplos nuevos.</p></div>
-            <div class="close-item"><span class="close-num">02 · EL MOTOR</span><h3>Generador vs discriminador</h3><p>Dos redes en duelo: el falsificador (de z al dato) y el detective (real/falso). Equilibrio ≈ 50/50, sin etiquetas de clase.</p></div>
-            <div class="close-item"><span class="close-num">03 · LOS LÍMITES</span><h3>Retos y ética</h3><p>Inestabilidad y mode collapse en el entrenamiento; y responsabilidad ante los deepfakes.</p></div>
+            <div class="close-item"><span class="close-num">01 · EL MOTOR</span><h3>Generador vs discriminador</h3><p>Generar es aprender la distribución. Dos redes en duelo: el falsificador (de z al dato) y el detective (real/falso). Equilibrio: D ≈ 0,5.</p></div>
+            <div class="close-item"><span class="close-num">02 · LA PÉRDIDA</span><h3>Minimax, no saturante, por turnos</h3><p>D minimiza −ln D(x) − ln(1 − D(G(z))); G minimiza −ln D(G(z)) para tener gradiente al principio. Las pérdidas no bajan a cero: mira las imágenes.</p></div>
+            <div class="close-item"><span class="close-num">03 · LOS LÍMITES</span><h3>Colapso, FID y ética</h3><p>Mode collapse e inestabilidad se combaten con DCGAN, WGAN y trucos; FID mide calidad y variedad. Y lo generado se declara: deepfakes.</p></div>
           </div>
           <div class="close-next">
             <span>Práctica y laboratorio</span>
@@ -451,14 +1001,16 @@
         </div>
       </section>
 
-      <!-- 16 — Cierre -->
+      <!-- 33 — Cierre -->
       <section class="slide slide-close" data-title="Cierre">
         <div class="slide-inner">
           <span class="kicker">Cierre del Tema 3 · Modelos generativos</span>
           <h2 class="h2-close">Gracias.<br />¿<em>Preguntas</em>?</h2>
-          <p class="lead">Dos referencias para profundizar:</p>
+          <p class="lead">Cuatro referencias para profundizar:</p>
           <ul class="proj-list">
             <li><strong>Goodfellow et al.</strong> — <em>"Generative Adversarial Nets"</em> (2014), el paper original de las GAN.</li>
+            <li><strong>Radford, Metz &amp; Chintala</strong> — <em>"Unsupervised Representation Learning with Deep Convolutional GANs"</em> (2015), las pautas DCGAN.</li>
+            <li><strong>Arjovsky, Chintala &amp; Bottou</strong> — <em>"Wasserstein GAN"</em> (2017).</li>
             <li><strong>Goodfellow, Bengio &amp; Courville</strong> — <em>Deep Learning</em>, cap. sobre modelos generativos.</li>
           </ul>
           <div class="close-cta-grid">

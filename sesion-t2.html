@@ -70,7 +70,7 @@
             </div>
             <div class="meta-block">
               <span class="meta-label">Duración</span>
-              <span class="meta-val">~50 minutos</span>
+              <span class="meta-val">~85 minutos</span>
             </div>
             <div class="meta-block">
               <span class="meta-label">Profesor</span>
@@ -117,52 +117,19 @@
       <!-- ============================================================ -->
       <section class="slide" data-title="Agenda">
         <div class="slide-inner">
-          <span class="kicker">Agenda · ~50&nbsp;min</span>
+          <span class="kicker">Agenda · ~85&nbsp;min · 3 ejercicios</span>
           <h2 class="h2">Lo que vamos a ver.</h2>
           <ol class="agenda">
-            <li>
-              <span class="agenda-num">01</span>
-              <span class="agenda-time">15&prime;</span>
-              <div>
-                <span class="agenda-title">Redes neuronales</span>
-                <span class="agenda-desc"
-                  >De la biología a la neurona artificial. Topología en capas y
-                  clasificación de redes.</span
-                >
-              </div>
-            </li>
-            <li>
-              <span class="agenda-num">02</span>
-              <span class="agenda-time">15&prime;</span>
-              <div>
-                <span class="agenda-title">Aprendizaje de la red</span>
-                <span class="agenda-desc"
-                  >El ciclo de aprendizaje, supervisado vs no supervisado y la
-                  regla delta.</span
-                >
-              </div>
-            </li>
-            <li>
-              <span class="agenda-num">03</span>
-              <span class="agenda-time">15&prime;</span>
-              <div>
-                <span class="agenda-title">Del perceptrón al MLP</span>
-                <span class="agenda-desc"
-                  >El perceptrón simple, su límite con XOR y el perceptrón
-                  multicapa con backpropagation.</span
-                >
-              </div>
-            </li>
-            <li>
-              <span class="agenda-num">04</span>
-              <span class="agenda-time">5&prime;</span>
-              <div>
-                <span class="agenda-title">Ideas para llevarte</span>
-                <span class="agenda-desc"
-                  >Las frases que te tienen que quedar al salir del Tema 2.</span
-                >
-              </div>
-            </li>
+            <li><span class="agenda-num">01</span><span class="agenda-time">22&prime;</span>
+              <div><span class="agenda-title">Redes neuronales</span><span class="agenda-desc">La neurona artificial, las activaciones y por qué hace falta no linealidad; capas y flujo. Ejercicio: una neurona a mano.</span></div></li>
+            <li><span class="agenda-num">02</span><span class="agenda-time">10&prime;</span>
+              <div><span class="agenda-title">Aprendizaje de la red</span><span class="agenda-desc">El ciclo de aprendizaje, supervisado vs no supervisado y la regla delta.</span></div></li>
+            <li><span class="agenda-num">03</span><span class="agenda-time">30&prime;</span>
+              <div><span class="agenda-title">Del perceptrón al MLP</span><span class="agenda-desc">XOR y cómo lo resuelve un MLP, forward pass, backpropagation y aproximación universal. Ejercicio: forward pass 2-2-1.</span></div></li>
+            <li><span class="agenda-num">04</span><span class="agenda-time">18&prime;</span>
+              <div><span class="agenda-title">Diseñar un MLP</span><span class="agenda-desc">Contar parámetros, capa de salida y pérdida según la tarea, el MLP en Keras. Ejercicio: cuenta los parámetros.</span></div></li>
+            <li><span class="agenda-num">05</span><span class="agenda-time">5&prime;</span>
+              <div><span class="agenda-title">Ideas para llevarte</span><span class="agenda-desc">Las frases que te tienen que quedar al salir del Tema 2.2.</span></div></li>
           </ol>
         </div>
       </section>
@@ -361,6 +328,161 @@
                   <strong>Salida</strong> <code>yⱼ</code> · el valor que la
                   neurona transmite a la siguiente capa.
                 </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05b — Funciones de activación -->
+      <section class="slide" data-title="Activaciones">
+        <div class="slide-inner">
+          <span class="kicker">La f de la neurona</span>
+          <h2 class="h2">Cuatro funciones de <em>activación</em>.</h2>
+          <div class="fn-grid">
+            <div class="fn-card">
+              <h4>Escalón</h4>
+              <div class="fn-formula">1 si z ≥ 0 · si no, 0</div>
+              <svg class="fn-plot" viewBox="0 0 200 96">
+                <line x1="14" y1="80" x2="186" y2="80" stroke="#e2ded0" />
+                <line x1="100" y1="12" x2="100" y2="82" stroke="#e2ded0" />
+                <path d="M14 80 L100 80 L100 14 L186 14" fill="none" stroke="#ff5700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <text x="11" y="17" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9a9ab0">1</text>
+                <text x="11" y="83" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9a9ab0">0</text>
+              </svg>
+              <p>La del perceptrón original: sí o no. Su derivada es 0 casi en todas partes.</p>
+              <span class="fn-use">→ no sirve para backprop</span>
+            </div>
+            <div class="fn-card">
+              <h4>Sigmoide</h4>
+              <div class="fn-formula">σ(z) = 1 / (1 + e⁻ᶻ)</div>
+              <svg class="fn-plot" viewBox="0 0 200 96">
+                <line x1="14" y1="80" x2="186" y2="80" stroke="#e2ded0" />
+                <line x1="14" y1="14" x2="186" y2="14" stroke="#c9c3b3" stroke-dasharray="3,3" />
+                <line x1="100" y1="12" x2="100" y2="82" stroke="#e2ded0" />
+                <path d="M14.0 79.8 L22.6 79.7 L34.1 79.3 L45.5 78.6 L57.0 76.9 L65.6 74.5 L74.2 70.6 L82.8 64.7 L91.4 56.6 L100.0 47.0 L108.6 37.4 L117.2 29.3 L125.8 23.4 L134.4 19.5 L145.9 16.6 L157.3 15.2 L168.8 14.5 L186.0 14.2" fill="none" stroke="#ff5700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <text x="11" y="17" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9a9ab0">1</text>
+                <text x="11" y="83" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9a9ab0">0</text>
+              </svg>
+              <p>Un escalón suave y derivable. Salida en (0, 1); σ(0) = 0,5.</p>
+              <span class="fn-use">→ salida binaria (probabilidad)</span>
+            </div>
+            <div class="fn-card">
+              <h4>Tanh</h4>
+              <div class="fn-formula">tanh(z) ∈ (−1, 1)</div>
+              <svg class="fn-plot" viewBox="0 0 200 96">
+                <line x1="14" y1="45" x2="186" y2="45" stroke="#e2ded0" />
+                <line x1="14" y1="14" x2="186" y2="14" stroke="#c9c3b3" stroke-dasharray="3,3" />
+                <line x1="14" y1="76" x2="186" y2="76" stroke="#c9c3b3" stroke-dasharray="3,3" />
+                <line x1="100" y1="12" x2="100" y2="78" stroke="#e2ded0" />
+                <path d="M14.0 75.8 L25.5 75.7 L36.9 75.2 L48.4 74.4 L59.9 72.4 L68.5 69.8 L77.1 65.6 L85.7 59.3 L94.3 51.1 L100.0 45.0 L105.7 38.9 L114.3 30.7 L122.9 24.4 L131.5 20.2 L140.1 17.6 L151.6 15.6 L163.1 14.8 L174.5 14.3 L186.0 14.2" fill="none" stroke="#ff5700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <text x="11" y="17" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9a9ab0">1</text>
+                <text x="11" y="79" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9a9ab0">−1</text>
+              </svg>
+              <p>Como la sigmoide, pero centrada en 0. Se satura en los extremos.</p>
+              <span class="fn-use">→ capas ocultas clásicas, RNN</span>
+            </div>
+            <div class="fn-card">
+              <h4>ReLU</h4>
+              <div class="fn-formula">max(0, z)</div>
+              <svg class="fn-plot" viewBox="0 0 200 96">
+                <line x1="14" y1="80" x2="186" y2="80" stroke="#e2ded0" />
+                <line x1="100" y1="12" x2="100" y2="82" stroke="#e2ded0" />
+                <path d="M14 80 L100 80 L186 14" fill="none" stroke="#ff5700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <text x="11" y="83" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#9a9ab0">0</text>
+              </svg>
+              <p>Deja pasar los positivos y anula los negativos. Barata y no se satura por arriba.</p>
+              <span class="fn-use">→ por defecto en capas ocultas</span>
+            </div>
+          </div>
+          <p class="note">
+            Regla práctica: <strong>ReLU</strong> dentro de la red; en la
+            salida, la que pida la tarea (lo vemos al final, con
+            <strong>softmax</strong> incluida).
+          </p>
+        </div>
+      </section>
+
+      <!-- 05c — Por qué no linealidad -->
+      <section class="slide" data-title="Por qué no linealidad">
+        <div class="slide-inner">
+          <span class="kicker">El argumento en una línea</span>
+          <h2 class="h2">Sin no linealidad, las capas <em>se colapsan</em>.</h2>
+          <p class="lead">
+            Si la activación fuera la identidad, apilar dos capas lineales
+            daría… otra capa lineal. Da igual cuántas pongas: el resultado es
+            una sola matriz y un solo sesgo.
+          </p>
+          <div class="neuron-equation" style="font-size: clamp(16px, 2.3vw, 24px); text-align: center; margin: 16px 0">
+            W₂ (W₁x + b₁) + b₂ &nbsp;=&nbsp; (W₂W₁) x + (W₂b₁ + b₂) &nbsp;=&nbsp; <strong>W′x + b′</strong>
+          </div>
+          <div class="two-col">
+            <ul class="neuron-notes">
+              <li><strong>Sin f no lineal</strong> · 100 capas equivalen a 1: la frontera sigue siendo una <em>recta</em> (un hiperplano).</li>
+              <li><strong>Con f no lineal</strong> · cada capa <em>dobla</em> el espacio y la composición puede trazar fronteras curvas.</li>
+            </ul>
+            <ul class="neuron-notes">
+              <li>Por eso el XOR necesita capas ocultas <strong>y</strong> activación no lineal: lo uno sin lo otro no basta.</li>
+              <li>Basta una no linealidad muy simple: la ReLU es solo «cortar en 0».</li>
+            </ul>
+          </div>
+          <p class="note">
+            La profundidad solo aporta algo si entre capa y capa hay una
+            <em>f</em> no lineal. Ese es el «toque» que convierte una regresión
+            en una red.
+          </p>
+        </div>
+      </section>
+
+      <!-- 05d — Ejercicio A: una neurona a mano -->
+      <section class="slide slide-exercise" data-title="Una neurona a mano">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio A · individual, 4 minutos</span>
+          <h2 class="h2 h2-ex">Una neurona, <em>a mano</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># entradas, pesos y sesgo</span><br />
+              x = (<span class="c-kw">2</span>, <span class="c-kw">−1</span>, <span class="c-kw">0,5</span>)<br />
+              w = (<span class="c-kw">0,4</span>, <span class="c-kw">0,3</span>, <span class="c-kw">−0,6</span>)<br />
+              b = <span class="c-kw">0,1</span><br />
+              <br />
+              <span class="c-com"># z = Σ wᵢxᵢ + b &nbsp;·&nbsp; y = f(z)</span><br />
+              <span class="c-com"># ayuda: e^−0,3 ≈ 0,741</span>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Calcula el valor neto <strong>z</strong>.</li>
+                <li>b) Calcula la salida con <strong>sigmoide</strong>: y = σ(z).</li>
+                <li>c) ¿Qué saldría con <strong>escalón</strong>? ¿Y con <strong>ReLU</strong>?</li>
+                <li>d) ¿Qué sesgo <strong>b</strong> haría que la sigmoide diera exactamente 0,5?</li>
+              </ul>
+              <p class="note">Con papel y calculadora. Primero la suma, luego la activación.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05e — Solución A -->
+      <section class="slide" data-title="Solución · neurona">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio A · soluciones</span>
+          <h2 class="h2">Las <em>cuentas</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>z = 0,3</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) z = 0,4·2 + 0,3·(−1) + (−0,6)·0,5 + 0,1</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;= 0,8 − 0,3 − 0,3 + 0,1 = 0,3</span>
+                <span class="pt-c">b) σ(0,3) = 1 / (1 + 0,741) ≈ 0,574</span>
+                <span class="pt-c">c) escalón: z ≥ 0 → 1 · ReLU: 0,3</span>
+                <span class="pt-f">d) σ(z) = 0,5 ⇔ z = 0 → b = −0,2</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>La misma <strong>z</strong> da salidas muy distintas según la activación: 1, 0,574 o 0,3. La <em>f</em> decide qué «significa» la salida.</li>
+                <li>Con sigmoide, 0,574 se lee como «algo más probable que no»: z está cerca de 0, la neurona está casi indecisa.</li>
+                <li>d) El sesgo <strong>desplaza</strong> el umbral: cambiar b mueve la frontera sin tocar su orientación (que la fijan los pesos).</li>
               </ul>
             </div>
           </div>
@@ -883,6 +1005,440 @@
         </div>
       </section>
 
+      <!-- 16b — Cómo un MLP resuelve XOR -->
+      <section class="slide" data-title="XOR con un MLP">
+        <div class="slide-inner">
+          <span class="kicker">Dos rectas y una combinación</span>
+          <h2 class="h2">Así resuelve un MLP el <em>XOR</em>.</h2>
+          <div class="two-col">
+            <div>
+              <svg viewBox="0 0 240 240" style="width: 100%; max-width: 270px; height: auto; display: block; margin: 0 auto" role="img" aria-label="Las dos rectas x1+x2=0,5 y x1+x2=1,5 encierran una franja con los dos puntos de clase 1">
+                <polygon points="30,110 30,20 120,20 210,110 210,200 120,200" fill="#ff5700" fill-opacity="0.12" />
+                <rect x="30" y="20" width="180" height="180" fill="none" stroke="#c9c3b3" stroke-width="1" />
+                <line x1="12" y1="92" x2="138" y2="218" stroke="#0796a3" stroke-width="2" stroke-dasharray="6,4" />
+                <line x1="102" y1="2" x2="228" y2="128" stroke="#1a1f6c" stroke-width="2" stroke-dasharray="6,4" />
+                <circle cx="30" cy="200" r="12" fill="none" stroke="#1a1f6c" stroke-width="2.5" />
+                <circle cx="210" cy="20" r="12" fill="none" stroke="#1a1f6c" stroke-width="2.5" />
+                <g stroke="#ff5700" stroke-width="3" stroke-linecap="round">
+                  <line x1="22" y1="12" x2="38" y2="28" /><line x1="38" y1="12" x2="22" y2="28" />
+                  <line x1="202" y1="192" x2="218" y2="208" /><line x1="218" y1="192" x2="202" y2="208" />
+                </g>
+                <text x="40" y="142" font-family="JetBrains Mono" font-size="12" fill="#0796a3">h₁</text>
+                <text x="184" y="52" font-family="JetBrains Mono" font-size="12" fill="#1a1f6c">h₂</text>
+                <text x="16" y="222" font-family="JetBrains Mono" font-size="11" fill="#7c80a6">0,0</text>
+                <text x="196" y="222" font-family="JetBrains Mono" font-size="11" fill="#7c80a6">1,0</text>
+                <text x="44" y="16" font-family="JetBrains Mono" font-size="11" fill="#7c80a6">0,1</text>
+              </svg>
+              <p class="note" style="margin-top: 10px">
+                Cada neurona oculta traza <em>una recta</em>; la salida se queda
+                con la <em>franja</em> entre ambas.
+              </p>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li><strong>h₁</strong> = escalón(x₁ + x₂ − 0,5) → un <em>OR</em>: se enciende si hay al menos un 1.</li>
+                <li><strong>h₂</strong> = escalón(x₁ + x₂ − 1,5) → un <em>AND</em>: solo con los dos a 1.</li>
+                <li><strong>y</strong> = escalón(h₁ − h₂ − 0,5) → «OR pero no AND» = <strong>XOR</strong>.</li>
+              </ul>
+              <div class="prompt-box" style="margin-top: 12px">
+                <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>x₁ x₂ → h₁ h₂ → y</div>
+                <div class="prompt-good"><div class="prompt-text">
+                  <span class="pt-c">0 0 → 0 0 → 0</span>
+                  <span class="pt-c">0 1 → 1 0 → 1</span>
+                  <span class="pt-c">1 0 → 1 0 → 1</span>
+                  <span class="pt-f">1 1 → 1 1 → 0</span>
+                </div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16c — Forward pass -->
+      <section class="slide" data-title="Forward pass">
+        <div class="slide-inner">
+          <span class="kicker">Propagación hacia delante</span>
+          <h2 class="h2">El <em>forward pass</em>, paso a paso.</h2>
+          <div class="two-col">
+            <svg viewBox="0 0 420 260" style="width: 100%; height: auto" role="img" aria-label="MLP 2-2-1 con pesos etiquetados">
+              <g stroke="#7c80a6" stroke-width="1.4" opacity="0.6">
+                <line x1="62" y1="70" x2="188" y2="70" />
+                <line x1="62" y1="70" x2="188" y2="190" />
+                <line x1="62" y1="190" x2="188" y2="70" />
+                <line x1="62" y1="190" x2="188" y2="190" />
+                <line x1="232" y1="70" x2="348" y2="130" />
+                <line x1="232" y1="190" x2="348" y2="130" />
+              </g>
+              <g fill="#1a1f6c"><circle cx="40" cy="70" r="22" /><circle cx="40" cy="190" r="22" /></g>
+              <g fill="#ff5700"><circle cx="210" cy="70" r="22" /><circle cx="210" cy="190" r="22" /></g>
+              <circle cx="370" cy="130" r="22" fill="#0796a3" />
+              <g font-family="JetBrains Mono" font-size="13" fill="#fff" text-anchor="middle">
+                <text x="40" y="75">x₁</text><text x="40" y="195">x₂</text>
+                <text x="210" y="75">h₁</text><text x="210" y="195">h₂</text>
+                <text x="370" y="135">ŷ</text>
+              </g>
+              <g font-family="JetBrains Mono" font-size="11" fill="#3b4080">
+                <text x="110" y="62">w₁₁</text>
+                <text x="80" y="108">w₂₁</text>
+                <text x="80" y="164">w₁₂</text>
+                <text x="110" y="208">w₂₂</text>
+                <text x="285" y="88">v₁</text>
+                <text x="285" y="186">v₂</text>
+              </g>
+              <g font-family="Inter Tight" font-size="12" fill="#7c80a6" text-anchor="middle">
+                <text x="40" y="240">entrada</text><text x="210" y="240">oculta · f</text><text x="370" y="240">salida · g</text>
+              </g>
+            </svg>
+            <ul class="neuron-notes">
+              <li><strong>1 · Oculta, lineal</strong> · z₁ = w₁₁x₁ + w₁₂x₂ + b₁ &nbsp;y&nbsp; z₂ = w₂₁x₁ + w₂₂x₂ + b₂</li>
+              <li><strong>2 · Oculta, activación</strong> · h₁ = f(z₁), h₂ = f(z₂)</li>
+              <li><strong>3 · Salida, lineal</strong> · z = v₁h₁ + v₂h₂ + c</li>
+              <li><strong>4 · Salida, activación</strong> · ŷ = g(z)</li>
+            </ul>
+          </div>
+          <p class="note">
+            En forma matricial, cada capa es lo mismo:
+            <code>h = f(W₁x + b₁)</code> y <code>ŷ = g(W₂h + b₂)</code>, con
+            W₁ de 2×2 y W₂ de 1×2. Una red más grande solo repite esta línea
+            con matrices más grandes.
+          </p>
+        </div>
+      </section>
+
+      <!-- 16d — Ejercicio B: forward pass 2-2-1 -->
+      <section class="slide slide-exercise" data-title="Forward pass a mano">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio B · por parejas, 6 minutos</span>
+          <h2 class="h2 h2-ex">Un forward pass <em>2-2-1</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># entrada</span><br />
+              x = (<span class="c-kw">1</span>, <span class="c-kw">2</span>)<br />
+              <br />
+              <span class="c-com"># capa oculta · activación ReLU</span><br />
+              z₁ = <span class="c-kw">0,5</span>·x₁ − <span class="c-kw">1</span>·x₂ + <span class="c-kw">1</span><br />
+              z₂ = <span class="c-kw">1</span>·x₁ + <span class="c-kw">0,5</span>·x₂ − <span class="c-kw">0,5</span><br />
+              <br />
+              <span class="c-com"># salida · activación sigmoide</span><br />
+              z = <span class="c-kw">2</span>·h₁ + <span class="c-kw">1</span>·h₂ − <span class="c-kw">1</span><br />
+              <br />
+              <span class="c-com"># ayuda: σ(0,5) ≈ 0,622 · σ(−0,5) ≈ 0,378</span>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Calcula <strong>z₁</strong>, <strong>z₂</strong> y las salidas ocultas <strong>h₁</strong>, <strong>h₂</strong>.</li>
+                <li>b) Calcula la salida <strong>ŷ</strong>. Si es una clasificación binaria con umbral 0,5, ¿qué clase predice?</li>
+                <li>c) ¿Qué neurona oculta está «apagada»? ¿Qué significa para sus pesos de salida?</li>
+                <li>d) Repite b) <em>sin</em> ReLU (activación identidad en la oculta). ¿Cambia la clase?</li>
+              </ul>
+              <p class="note">Escribe cada número intermedio: es justo lo que hará Keras, capa a capa.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16e — Solución B -->
+      <section class="slide" data-title="Solución · forward">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio B · soluciones</span>
+          <h2 class="h2">Las <em>cuentas</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>x = (1, 2)</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) z₁ = 0,5 − 2 + 1 = −0,5 → h₁ = ReLU(−0,5) = 0</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;z₂ = 1 + 1 − 0,5 = 1,5 → h₂ = 1,5</span>
+                <span class="pt-c">b) z = 2·0 + 1,5 − 1 = 0,5 → ŷ = σ(0,5) ≈ 0,622</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;0,622 ≥ 0,5 → clase 1</span>
+                <span class="pt-t">c) h₁ apagada: su peso 2 no aporta nada</span>
+                <span class="pt-f">d) sin ReLU: z = −1 + 1,5 − 1 = −0,5 → 0,378 → clase 0</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>La ReLU ha <strong>cambiado la decisión</strong>: con los mismos pesos, la red predice clase 1 con ella y clase 0 sin ella. La no linealidad no es un detalle.</li>
+                <li>c) Para esta entrada, h₁ no contribuye a la salida. Y, como ReLU tiene derivada 0 en los negativos, el error <em>tampoco</em> llegará a sus pesos en este ejemplo.</li>
+                <li>Si una neurona ReLU queda apagada para <em>todos</em> los ejemplos, deja de aprender: es la «ReLU muerta».</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16f — Backpropagation -->
+      <section class="slide" data-title="Backpropagation">
+        <div class="slide-inner">
+          <span class="kicker">La idea, sin optimizadores</span>
+          <h2 class="h2"><em>Backpropagation</em>: repartir la culpa.</h2>
+          <div class="train-loop">
+            <div class="tl-step">
+              <span class="tl-num">01 · Forward</span>
+              <h4>Calcular ŷ</h4>
+              <p>La entrada atraviesa la red y guardamos cada <code>z</code> y cada <code>h</code>.</p>
+            </div>
+            <div class="tl-step">
+              <span class="tl-num">02 · Pérdida</span>
+              <h4>Medir el error</h4>
+              <p>Una función de pérdida <code>L(ŷ, d)</code> resume cuánto se ha fallado.</p>
+            </div>
+            <div class="tl-step">
+              <span class="tl-num">03 · Backward</span>
+              <h4>Gradiente capa a capa</h4>
+              <p>Con la regla de la cadena, de la salida hacia la entrada: <code>∂L/∂w</code> para cada peso.</p>
+            </div>
+            <div class="tl-step">
+              <span class="tl-num">04 · Actualizar</span>
+              <h4>Mover cada peso</h4>
+              <p><code>w ← w − η · ∂L/∂w</code>: un pequeño paso contra el gradiente.</p>
+            </div>
+          </div>
+          <div class="two-col" style="margin-top: 18px">
+            <ul class="neuron-notes">
+              <li><strong>Neurona de salida</strong> · su culpa es directa: cuánto se aleja ŷ de d.</li>
+              <li><strong>Neurona oculta</strong> · nadie le dice su «salida deseada»; su culpa es la suma de las culpas de las neuronas a las que alimenta, ponderada por los pesos que las unen y por <code>f′(z)</code>.</li>
+            </ul>
+            <ul class="neuron-notes">
+              <li>Con una sola capa, el paso 04 es exactamente la <strong>regla delta</strong>: backprop es su generalización a capas ocultas.</li>
+              <li>Coste: un backward cuesta lo mismo que unos pocos forward, por grande que sea la red.</li>
+            </ul>
+          </div>
+          <p class="note">
+            Cómo dar ese paso de forma eficaz (tamaño de η, mini-batches,
+            momentum, Adam…) es el tema de la sesión <em>2.3 · Entrenamiento</em>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 16g — Aproximación universal · ancho vs profundidad -->
+      <section class="slide" data-title="Aproximación universal">
+        <div class="slide-inner">
+          <span class="kicker">Lo que un MLP puede representar</span>
+          <h2 class="h2">Aproximación <em>universal</em>… y profundidad.</h2>
+          <svg viewBox="0 0 720 190" style="width: 100%; height: auto; margin: 0 0 6px" role="img" aria-label="Una curva suave aproximada por tramos rectos, uno por neurona ReLU">
+            <line x1="40" y1="170" x2="680" y2="170" stroke="#e2ded0" />
+            <path d="M40.0 105.0 L50.7 96.6 L61.3 88.6 L72.0 81.1 L82.7 74.6 L93.3 69.1 L104.0 64.9 L114.7 62.1 L125.3 60.6 L136.0 60.3 L146.7 61.2 L157.3 63.0 L168.0 65.4 L178.7 68.3 L189.3 71.4 L200.0 74.4 L210.7 77.1 L221.3 79.4 L232.0 81.0 L242.7 82.1 L253.3 82.5 L264.0 82.4 L274.7 81.9 L285.3 81.2 L296.0 80.5 L306.7 80.2 L317.3 80.3 L328.0 81.1 L338.7 82.8 L349.3 85.6 L360.0 89.4 L370.7 94.3 L381.3 100.1 L392.0 106.8 L402.7 114.1 L413.3 121.8 L424.0 129.5 L434.7 136.9 L445.3 143.7 L456.0 149.7 L466.7 154.5 L477.3 158.1 L488.0 160.2 L498.7 160.8 L509.3 159.9 L520.0 157.6 L530.7 154.2 L541.3 149.7 L552.0 144.6 L562.7 139.0 L573.3 133.2 L584.0 127.6 L594.7 122.4 L605.3 117.8 L616.0 113.9 L626.7 110.7 L637.3 108.4 L648.0 106.8 L658.7 105.8 L669.3 105.3 L680.0 105.0" fill="none" stroke="#1a1f6c" stroke-width="2" opacity="0.45" />
+            <path d="M40.0 105.0 L136.0 60.3 L232.0 81.0 L328.0 81.1 L424.0 129.5 L520.0 157.6 L616.0 113.9 L680.0 105.0" fill="none" stroke="#ff5700" stroke-width="2.4" stroke-linejoin="round" />
+            <g fill="#ff5700">
+              <circle cx="136" cy="60.3" r="4" /><circle cx="232" cy="81" r="4" /><circle cx="328" cy="81.1" r="4" />
+              <circle cx="424" cy="129.5" r="4" /><circle cx="520" cy="157.6" r="4" /><circle cx="616" cy="113.9" r="4" />
+            </g>
+            <g font-family="Inter Tight" font-size="12">
+              <text x="60" y="30" fill="#1a1f6c" opacity="0.7">función objetivo</text>
+              <text x="60" y="48" fill="#ff5700">MLP con ReLU: un «codo» por neurona oculta</text>
+            </g>
+          </svg>
+          <div class="two-col">
+            <div>
+              <p class="lead" style="margin-bottom: 8px">
+                <strong>Teorema</strong> (intuitivo): un MLP con <em>una</em>
+                capa oculta y suficientes neuronas puede aproximar cualquier
+                función continua tanto como quieras.
+              </p>
+              <ul class="neuron-notes">
+                <li>Dice que la red <em>existe</em>, no cómo encontrarla ni cuántos datos hacen falta.</li>
+                <li>«Suficientes» pueden ser muchísimas neuronas.</li>
+              </ul>
+            </div>
+            <ul class="neuron-notes">
+              <li><strong>Ancho</strong> (más neuronas por capa) · más tramos en paralelo; poco eficiente para funciones con estructura.</li>
+              <li><strong>Profundidad</strong> (más capas) · cada capa reutiliza lo que construye la anterior; con los mismos parámetros, representa funciones mucho más complejas.</li>
+              <li><strong>El precio</strong> · redes profundas son más difíciles de entrenar (gradientes que se desvanecen o explotan).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 16h — DIVISOR 4 · DISEÑAR UN MLP -->
+      <!-- ============================================================ -->
+      <section class="slide slide-divider" data-title="Diseñar un MLP">
+        <div class="divider-inner">
+          <span class="divider-num">— 04 —</span>
+          <h2 class="divider-title">Diseñar<br />un <em>MLP</em>.</h2>
+          <p class="divider-sub">
+            Cuántos parámetros tiene, qué poner en la última capa según la
+            tarea y cómo se escribe todo esto en <em>Keras</em>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 16i — Contar parámetros -->
+      <section class="slide" data-title="Contar parámetros">
+        <div class="slide-inner">
+          <span class="kicker">Capas densas</span>
+          <h2 class="h2">¿Cuántos <em>parámetros</em> tiene una capa?</h2>
+          <p class="lead">
+            En una capa densa (totalmente conectada), cada una de las
+            <code>n_sal</code> neuronas tiene un peso por entrada y un sesgo.
+          </p>
+          <div class="neuron-equation" style="font-size: clamp(18px, 2.6vw, 28px); text-align: center; margin: 14px 0">
+            parámetros = n_ent · n_sal + n_sal
+          </div>
+          <div class="fn-grid fn-grid-3">
+            <div class="fn-card">
+              <h4>MLP 2-2-1</h4>
+              <div class="fn-formula">(2·2 + 2) + (2·1 + 1)</div>
+              <p>6 en la oculta y 3 en la salida: el XOR de antes.</p>
+              <span class="fn-use">→ 9 parámetros</span>
+            </div>
+            <div class="fn-card">
+              <h4>MLP 4-8-3</h4>
+              <div class="fn-formula">(4·8 + 8) + (8·3 + 3)</div>
+              <p>40 en la oculta y 27 en la salida: iris con 3 clases.</p>
+              <span class="fn-use">→ 67 parámetros</span>
+            </div>
+            <div class="fn-card">
+              <h4>La entrada no cuenta</h4>
+              <div class="fn-formula">capas − 1 matrices</div>
+              <p>La capa de entrada solo pasa los datos: no tiene pesos propios.</p>
+              <span class="fn-use">→ se cuenta por conexiones</span>
+            </div>
+          </div>
+          <p class="note">
+            El número crece con el <em>producto</em> de capas consecutivas: la
+            primera capa sobre entradas grandes (imágenes) suele dominar.
+          </p>
+        </div>
+      </section>
+
+      <!-- 16j — Ejercicio C: cuenta los parámetros -->
+      <section class="slide slide-exercise" data-title="Cuenta los parámetros">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio C · individual, 5 minutos</span>
+          <h2 class="h2 h2-ex">Un MLP para <em>MNIST</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># imágenes de 28×28 en gris, 10 dígitos</span><br />
+              entrada &nbsp;&nbsp;<span class="c-kw">784</span> &nbsp;<span class="c-com"># 28·28 píxeles</span><br />
+              oculta 1 <span class="c-kw">128</span> &nbsp;<span class="c-str">ReLU</span><br />
+              oculta 2 <span class="c-kw">64</span> &nbsp;&nbsp;<span class="c-str">ReLU</span><br />
+              salida &nbsp;&nbsp;<span class="c-kw">10</span> &nbsp;&nbsp;<span class="c-str">softmax</span>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Parámetros de <strong>cada capa</strong> y <strong>total</strong> de la red 784-128-64-10.</li>
+                <li>b) ¿Qué <strong>porcentaje</strong> del total está en la primera capa oculta?</li>
+                <li>c) Si las imágenes fueran <strong>en color</strong> (28×28×3), ¿cuántos parámetros tendría la red?</li>
+                <li>d) ¿Qué te sugiere c) sobre usar un MLP con imágenes grandes?</li>
+              </ul>
+              <p class="note">Recuerda: n_ent · n_sal + n_sal por capa.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16k — Solución C -->
+      <section class="slide" data-title="Solución · parámetros">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio C · soluciones</span>
+          <h2 class="h2">Las <em>cuentas</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>784-128-64-10</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) 784·128 + 128 = 100.480</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;128·64 + 64 = 8.256</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;64·10 + 10 = 650</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;total = 109.386</span>
+                <span class="pt-t">b) 100.480 / 109.386 ≈ 91,9 %</span>
+                <span class="pt-f">c) entrada 2.352 → 301.184 + 8.256 + 650 = 310.090</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>Casi todo el modelo vive en la <strong>primera capa</strong>: conectar cada píxel con cada neurona sale caro.</li>
+                <li>c) Triplicar la entrada casi <strong>triplica</strong> la red. Con una foto de 224×224×3 (150.528 entradas), solo la primera capa de 128 tendría más de 19 millones de pesos.</li>
+                <li>d) El MLP no sabe que los píxeles vecinos están relacionados y los trata todos por separado. Las <strong>redes convolucionales</strong> (Tema 4) comparten pesos y lo resuelven.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16l — Capa de salida y pérdida -->
+      <section class="slide" data-title="Salida y pérdida">
+        <div class="slide-inner">
+          <span class="kicker">La última capa la decide la tarea</span>
+          <h2 class="h2">Capa de salida y <em>pérdida</em>.</h2>
+          <div class="fn-grid fn-grid-3">
+            <div class="fn-card">
+              <h4>Regresión</h4>
+              <div class="fn-formula">1 neurona · lineal</div>
+              <p>Precio, demanda, temperatura: cualquier número real, sin aplastar.</p>
+              <span class="fn-use">→ pérdida: MSE o MAE</span>
+            </div>
+            <div class="fn-card">
+              <h4>Binaria</h4>
+              <div class="fn-formula">1 neurona · sigmoide</div>
+              <p>Fraude sí o no: la salida es P(clase 1), entre 0 y 1.</p>
+              <span class="fn-use">→ binary cross-entropy</span>
+            </div>
+            <div class="fn-card">
+              <h4>Multiclase</h4>
+              <div class="fn-formula">K neuronas · softmax</div>
+              <p>Uno de K dígitos o productos: un vector de probabilidades que suma 1.</p>
+              <span class="fn-use">→ categorical cross-entropy</span>
+            </div>
+          </div>
+          <div class="two-col" style="margin-top: 14px">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>softmax(zₖ) = eᶻᵏ / Σⱼ eᶻʲ</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">z = (2, 1, 0)</span>
+                <span class="pt-c">e^z = (7,39 · 2,72 · 1)</span>
+                <span class="pt-f">softmax = (0,665 · 0,245 · 0,090)</span>
+              </div></div>
+            </div>
+            <ul class="neuron-notes">
+              <li>Softmax conserva el <strong>orden</strong> de las z y las convierte en probabilidades.</li>
+              <li>Cada salida tiene su pérdida «compañera»: mezclarlas mal (softmax + MSE) entrena peor.</li>
+              <li>Las capas ocultas, en los tres casos, igual: <strong>ReLU</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16m — El MLP en Keras -->
+      <section class="slide" data-title="El MLP en Keras">
+        <div class="slide-inner">
+          <span class="kicker">Solo lectura · lo programarás en el laboratorio</span>
+          <h2 class="h2">El mismo MLP, en <em>Keras</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># 784-128-64-10 · clasificación de dígitos</span><br />
+              model = keras.Sequential([<br />
+              &nbsp;&nbsp;keras.Input(shape=(<span class="c-kw">784</span>,)),<br />
+              &nbsp;&nbsp;layers.Dense(<span class="c-kw">128</span>, activation=<span class="c-str">"relu"</span>),<br />
+              &nbsp;&nbsp;layers.Dense(<span class="c-kw">64</span>, activation=<span class="c-str">"relu"</span>),<br />
+              &nbsp;&nbsp;layers.Dense(<span class="c-kw">10</span>, activation=<span class="c-str">"softmax"</span>),<br />
+              ])<br />
+              <br />
+              model.compile(<br />
+              &nbsp;&nbsp;optimizer=<span class="c-str">"adam"</span>, &nbsp;<span class="c-com"># → Tema 2.3</span><br />
+              &nbsp;&nbsp;loss=<span class="c-str">"sparse_categorical_crossentropy"</span>,<br />
+              &nbsp;&nbsp;metrics=[<span class="c-str">"accuracy"</span>])<br />
+              model.summary()
+            </div>
+            <div>
+              <div class="code-block">
+                <span class="c-com"># salida de model.summary()</span><br />
+                Layer &nbsp;&nbsp;&nbsp;&nbsp;Output &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Param #<br />
+                Dense &nbsp;&nbsp;&nbsp;&nbsp;(None, 128) <span class="c-kw">100,480</span><br />
+                Dense &nbsp;&nbsp;&nbsp;&nbsp;(None, 64) &nbsp;&nbsp;<span class="c-kw">8,256</span><br />
+                Dense &nbsp;&nbsp;&nbsp;&nbsp;(None, 10) &nbsp;&nbsp;&nbsp;&nbsp;<span class="c-kw">650</span><br />
+                Total params: <span class="c-kw">109,386</span>
+              </div>
+              <ul class="neuron-notes" style="margin-top: 12px">
+                <li><code>Dense</code> = capa totalmente conectada: <code>f(Wx + b)</code>.</li>
+                <li><code>None</code> es el tamaño del lote: se decide al entrenar.</li>
+                <li><code>sparse_</code> = etiquetas como enteros (0…9) en vez de one-hot; la pérdida es la misma cross-entropy.</li>
+                <li>Las cuentas del ejercicio C coinciden con las de Keras.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ============================================================ -->
       <!-- 17 — Ideas para llevarte -->
       <!-- ============================================================ -->
@@ -893,34 +1449,34 @@
           <div class="close-grid">
             <div class="close-item">
               <span class="close-num">01 · NEURONA</span>
-              <h3>Suma ponderada + activación</h3>
+              <h3>Suma ponderada + activación no lineal</h3>
               <p>
-                La neurona artificial suma sus entradas por pesos, añade el
-                sesgo y aplica una activación no lineal.
+                z = Σ wᵢxᵢ + b y luego f(z). Sin una f no lineal, apilar capas
+                no sirve de nada: se colapsan en una sola.
               </p>
             </div>
             <div class="close-item">
-              <span class="close-num">02 · RED</span>
-              <h3>Capas, conexiones y flujo</h3>
+              <span class="close-num">02 · MLP</span>
+              <h3>Capas ocultas que doblan el espacio</h3>
               <p>
-                Las neuronas se organizan en capas y las redes se clasifican por
-                sus conexiones y por cómo circula la señal.
+                El perceptrón solo traza una recta; dos neuronas ocultas ya
+                resuelven el XOR. Con suficientes, aproxima cualquier función.
               </p>
             </div>
             <div class="close-item">
-              <span class="close-num">03 · APRENDER</span>
-              <h3>Regla delta y backpropagation</h3>
+              <span class="close-num">03 · DISEÑO</span>
+              <h3>Forward, backprop y la última capa</h3>
               <p>
-                El perceptrón simple solo separa linealmente; el MLP lo supera
-                con capas ocultas y backpropagation.
+                Forward calcula ŷ, backprop reparte el error hacia atrás. La
+                salida y la pérdida las decide la tarea; los parámetros se cuentan.
               </p>
             </div>
           </div>
           <div class="close-next">
-            <span>Siguiente · Tema 4</span>
+            <span>Siguiente · Tema 2.3</span>
             <span
-              >Redes recurrentes y LSTM — qué pasa cuando la red necesita
-              memoria y los datos llegan en secuencia.</span
+              >Entrenamiento — cómo dar el paso contra el gradiente: learning
+              rate, mini-batches y optimizadores.</span
             >
           </div>
         </div>

@@ -6,7 +6,7 @@
     <title>CUNEF · Aprendizaje Profundo · Tema 2 · Entrenamiento</title>
     <meta
       name="description"
-      content="Tema 2 de Aprendizaje Profundo en CUNEF. Entrenar de verdad: descenso del gradiente, batch/mini-batch/SGD, learning rate y su scheduling, momentum, RMSProp y Adam."
+      content="Tema 2.3 de Aprendizaje Profundo en CUNEF. Entrenar de verdad: función de pérdida, descenso del gradiente, backpropagation con la regla de la cadena, batch/mini-batch/SGD, inicialización de pesos, gradientes que se desvanecen, mínimos locales y puntos de silla, learning rate y su scheduling, lectura de curvas de pérdida, momentum, RMSProp y Adam. Con tres ejercicios de clase."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,7 +44,7 @@
           <div class="cover-meta">
             <div class="meta-block"><span class="meta-label">Asignatura</span><span class="meta-val">Aprendizaje Profundo</span></div>
             <div class="meta-block"><span class="meta-label">Tema</span><span class="meta-val">2.3 · Entrenamiento</span></div>
-            <div class="meta-block"><span class="meta-label">Duración</span><span class="meta-val">~50 minutos</span></div>
+            <div class="meta-block"><span class="meta-label">Duración</span><span class="meta-val">~90 minutos</span></div>
             <div class="meta-block">
               <span class="meta-label">Profesor</span>
               <span class="meta-val">Óscar Sánchez Rueda</span>
@@ -52,8 +52,9 @@
           </div>
           <h1 class="cover-title">Bajar la<br /><em>colina</em>.</h1>
           <p class="cover-sub">
-            Ya sabemos qué es una red y cómo se propaga el error. Ahora, lo que
-            de verdad hace que aprenda: el <em>descenso del gradiente</em>, el
+            Ya sabemos qué es una red. Ahora, lo que de verdad hace que
+            aprenda: la <em>pérdida</em>, el <em>descenso del gradiente</em> y
+            la <em>regla de la cadena</em>, arrancar bien los pesos, el
             <em>learning rate</em> y los optimizadores modernos —
             <em>momentum</em>, <em>RMSProp</em> y <em>Adam</em>.
           </p>
@@ -81,22 +82,26 @@
       <!-- 01 — AGENDA -->
       <section class="slide" data-title="Agenda">
         <div class="slide-inner">
-          <span class="kicker">Agenda · ~50&nbsp;min</span>
+          <span class="kicker">Agenda · ~90&nbsp;min · 3 ejercicios</span>
           <h2 class="h2">Lo que vamos a ver.</h2>
           <ol class="agenda">
-            <li><span class="agenda-num">01</span><span class="agenda-time">12&prime;</span>
-              <div><span class="agenda-title">El descenso del gradiente</span><span class="agenda-desc">Pérdida, gradiente y el paso que baja la colina.</span></div></li>
-            <li><span class="agenda-num">02</span><span class="agenda-time">12&prime;</span>
-              <div><span class="agenda-title">Batch, mini-batch y SGD</span><span class="agenda-desc">Cuántos ejemplos ves antes de dar un paso; épocas y batch size.</span></div></li>
+            <li><span class="agenda-num">01</span><span class="agenda-time">18&prime;</span>
+              <div><span class="agenda-title">El descenso del gradiente</span><span class="agenda-desc">Qué pérdida elegir, el gradiente y el paso. Ejercicio: un paso a mano.</span></div></li>
+            <li><span class="agenda-num">02</span><span class="agenda-time">10&prime;</span>
+              <div><span class="agenda-title">De dónde sale el gradiente</span><span class="agenda-desc">Backpropagation con la regla de la cadena, en una red de una neurona.</span></div></li>
             <li><span class="agenda-num">03</span><span class="agenda-time">14&prime;</span>
-              <div><span class="agenda-title">El learning rate</span><span class="agenda-desc">El hiperparámetro que más importa; su programación en el tiempo.</span></div></li>
-            <li><span class="agenda-num">04</span><span class="agenda-time">12&prime;</span>
-              <div><span class="agenda-title">Optimizadores modernos</span><span class="agenda-desc">Momentum, RMSProp y por qué casi todos usan Adam.</span></div></li>
+              <div><span class="agenda-title">Batch, mini-batch y SGD</span><span class="agenda-desc">Épocas, iteraciones y batch size. Ejercicio: cuenta las iteraciones.</span></div></li>
+            <li><span class="agenda-num">04</span><span class="agenda-time">14&prime;</span>
+              <div><span class="agenda-title">Que el gradiente llegue</span><span class="agenda-desc">Inicialización, gradientes que se desvanecen, sigmoide vs ReLU, sillas.</span></div></li>
+            <li><span class="agenda-num">05</span><span class="agenda-time">14&prime;</span>
+              <div><span class="agenda-title">El learning rate</span><span class="agenda-desc">El tamaño del paso, schedules, cuándo parar y cómo leer la curva.</span></div></li>
+            <li><span class="agenda-num">06</span><span class="agenda-time">20&prime;</span>
+              <div><span class="agenda-title">Optimizadores modernos</span><span class="agenda-desc">Momentum, RMSProp, Adam y cuál elegir. Ejercicio: un paso con momentum.</span></div></li>
           </ol>
         </div>
       </section>
 
-      <!-- 02 — DIVISOR 1 -->
+      <!-- 02 — DIVISOR 1 · DESCENSO DEL GRADIENTE -->
       <section class="slide slide-divider" data-title="El descenso del gradiente">
         <div class="divider-inner">
           <span class="divider-num">— 01 —</span>
@@ -138,7 +143,53 @@
         </div>
       </section>
 
-      <!-- 04 — El gradiente -->
+      <!-- 04 — Qué pérdida elegir -->
+      <section class="slide" data-title="Qué pérdida elegir">
+        <div class="slide-inner">
+          <span class="kicker">La altura de la colina</span>
+          <h2 class="h2">MSE o <em>entropía cruzada</em>.</h2>
+          <div class="fn-grid fn-grid-3">
+            <div class="fn-card">
+              <h4>MSE</h4>
+              <div class="fn-formula">media (ŷ − y)²</div>
+              <p>Salida lineal que predice un número: precio, temperatura, demanda.</p>
+              <span class="fn-use">→ regresión · "mse"</span>
+            </div>
+            <div class="fn-card">
+              <h4>Entropía cruzada binaria</h4>
+              <div class="fn-formula">−[y·log ŷ + (1−y)·log(1−ŷ)]</div>
+              <p>Salida sigmoide que da una probabilidad: sí/no, fraude/legítima.</p>
+              <span class="fn-use">→ binaria · "binary_crossentropy"</span>
+            </div>
+            <div class="fn-card">
+              <h4>Entropía cruzada categórica</h4>
+              <div class="fn-formula">−Σ yᵢ · log ŷᵢ</div>
+              <p>Salida softmax con K clases. Con etiquetas enteras, la versión <em>sparse</em>.</p>
+              <span class="fn-use">→ multiclase · "categorical_crossentropy"</span>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot"></span>y = 1, pero la red dice ŷ = 0,01</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">MSE = (0,01 − 1)² = 0,98</span>
+                <span class="pt-c">entropía cruzada = −log 0,01 = 4,61</span>
+                <span class="pt-t">gradiente respecto a z: −0,02 (MSE) vs −0,99 (CE)</span>
+                <span class="pt-f">la CE empuja 50 veces más fuerte</span>
+              </div></div>
+            </div>
+            <p class="note">
+              ¿Por qué no MSE para clasificar? Con una sigmoide saturada, el MSE
+              apenas da gradiente justo cuando la red está <strong>segura y
+              equivocada</strong>. La entropía cruzada castiga sin límite ese
+              error y su gradiente no se apaga. Regla: <em>número → MSE;
+              probabilidad → entropía cruzada</em>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 — El gradiente -->
       <section class="slide" data-title="El gradiente">
         <div class="slide-inner">
           <span class="kicker">La brújula</span>
@@ -151,8 +202,8 @@
           <div class="two-col">
             <p class="lead">
               Para bajar, vamos justo en <em>sentido contrario</em>: <code>−∇L</code>.
-              El <em>backprop</em> del Tema 2 es, precisamente, la máquina de
-              calcular ese gradiente de forma eficiente.
+              La <em>backpropagation</em> (bloque 02) es, precisamente, la
+              máquina de calcular ese gradiente de forma eficiente.
             </p>
             <p class="note">
               Idea clave: no resolvemos la red de una vez. La mejoramos
@@ -162,7 +213,7 @@
         </div>
       </section>
 
-      <!-- 05 — La regla de actualización -->
+      <!-- 06 — La regla de actualización -->
       <section class="slide" data-title="El paso">
         <div class="slide-inner">
           <span class="kicker">La regla de actualización</span>
@@ -183,16 +234,185 @@
           <p class="note">
             Cada peso se mueve un poco en <em>contra</em> del gradiente. El
             tamaño de ese «poco» lo fija el <strong>learning rate</strong> η — el
-            protagonista del bloque 03. Repetir esto miles de veces
+            protagonista del bloque 05. Repetir esto miles de veces
             <em>es</em> entrenar.
           </p>
         </div>
       </section>
 
-      <!-- 06 — DIVISOR 2 -->
-      <section class="slide slide-divider" data-title="Batch, mini-batch y SGD">
+      <!-- 07 — Ejercicio A: un paso a mano -->
+      <section class="slide slide-exercise" data-title="Un paso a mano">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio A · individual, 6 minutos</span>
+          <h2 class="h2 h2-ex">Baja la colina <em>a mano</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># una red de juguete con un solo peso</span><br />
+              pérdida &nbsp;&nbsp;L(w) = (w − <span class="c-kw">5</span>)²<br />
+              gradiente ∇L = <span class="c-kw">2</span>·(w − <span class="c-kw">5</span>)<br />
+              <br />
+              peso inicial &nbsp;w = <span class="c-kw">2</span><br />
+              learning rate η = <span class="c-kw">0,1</span><br />
+              <br />
+              <span class="c-com"># regla: w ← w − η·∇L</span>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Calcula el gradiente en w = 2 y da <strong>un paso</strong>. ¿Cuánto vale w? ¿Y la pérdida antes y después?</li>
+                <li>b) Da un <strong>segundo paso</strong>. ¿Qué observas en el tamaño de los pasos?</li>
+                <li>c) Repite el primer paso con <strong>η = 1</strong> y con <strong>η = 1,1</strong>. ¿Qué pasa?</li>
+                <li>d) Con η = 0,1, ¿cuántos pasos hacen falta para quedar a menos de 0,1 del mínimo?</li>
+              </ul>
+              <p class="note">Pista para d): fíjate en qué fracción de la distancia al 5 queda tras cada paso.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 — Solución A -->
+      <section class="slide" data-title="Solución · un paso">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio A · soluciones</span>
+          <h2 class="h2">Pasos cada vez más <em>cortos</em>.</h2>
+          <div class="two-col">
+            <div>
+              <div class="prompt-box">
+                <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>w ← w − 0,1 · 2(w − 5)</div>
+                <div class="prompt-good"><div class="prompt-text">
+                  <span class="pt-c">a) ∇L(2) = −6 → w = 2 + 0,6 = 2,6</span>
+                  <span class="pt-c">&nbsp;&nbsp;&nbsp;L: 9 → 5,76</span>
+                  <span class="pt-c">b) ∇L(2,6) = −4,8 → w = 3,08 · L = 3,69</span>
+                  <span class="pt-t">c) η = 1: w = 8, 2, 8, 2… rebota sin fin</span>
+                  <span class="pt-t">&nbsp;&nbsp;&nbsp;η = 1,1: w = 8,6; 0,68; 10,18… diverge</span>
+                  <span class="pt-f">d) 3 · 0,8ᵏ &lt; 0,1 → k = 16 pasos</span>
+                </div></div>
+              </div>
+              <p class="note">
+                Cada paso deja el <strong>80 %</strong> de la distancia
+                (factor 1 − 2η). El gradiente se encoge al acercarse al valle,
+                así que el paso también: nadie le dice a la red que frene.
+              </p>
+            </div>
+            <svg viewBox="0 0 340 250" style="width:100%; height:auto" role="img" aria-label="Parábola L igual a w menos 5 al cuadrado con los pasos de descenso desde w igual a 2">
+              <line x1="30" y1="210" x2="310" y2="210" stroke="#c9c3b3"/>
+              <path d="M30 35 L41.2 61.9 L52.4 86.5 L63.6 108.9 L74.8 129.1 L86 147 L97.2 162.7 L108.4 176.1 L119.6 187.3 L130.8 196.3 L142 203 L153.2 207.5 L164.4 209.7 L170 210 L175.6 209.7 L186.8 207.5 L198 203 L209.2 196.3 L220.4 187.3 L231.6 176.1 L242.8 162.7 L254 147 L265.2 129.1 L276.4 108.9 L287.6 86.5 L298.8 61.9 L310 35" fill="none" stroke="#1a1f6c" stroke-width="2"/>
+              <path d="M86 147 L254 147" stroke="#ff5700" stroke-dasharray="4 4" opacity="0.6"/>
+              <g fill="#0796a3"><circle cx="86" cy="147" r="6"/><circle cx="102.8" cy="169.7" r="5.5"/><circle cx="116.2" cy="184.2" r="5"/></g>
+              <circle cx="254" cy="147" r="6" fill="none" stroke="#ff5700" stroke-width="2"/>
+              <g font-family="JetBrains Mono" font-size="11" fill="#3b4080">
+                <text x="40" y="142">w=2</text><text x="58" y="178">2,6</text><text x="72" y="198">3,08</text>
+                <text x="262" y="142" fill="#c8410f">w=8 (η=1)</text>
+              </g>
+              <g font-family="Inter Tight" font-size="11" fill="#7c80a6" text-anchor="middle">
+                <text x="30" y="228">0</text><text x="170" y="228">5</text><text x="310" y="228">10</text>
+                <text x="170" y="244">w</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 — DIVISOR 2 · DE DÓNDE SALE EL GRADIENTE -->
+      <section class="slide slide-divider" data-title="De dónde sale el gradiente">
         <div class="divider-inner">
           <span class="divider-num">— 02 —</span>
+          <h2 class="divider-title">¿De dónde sale<br />el <em>gradiente</em>?</h2>
+          <p class="divider-sub">
+            En el ejercicio teníamos la fórmula de ∇L. En una red de verdad hay
+            que calcularla: eso es la <em>backpropagation</em>, que no es más
+            que la regla de la cadena aplicada con orden.
+          </p>
+        </div>
+      </section>
+
+      <!-- 10 — La regla de la cadena -->
+      <section class="slide" data-title="La regla de la cadena">
+        <div class="slide-inner">
+          <span class="kicker">Backpropagation en una neurona</span>
+          <h2 class="h2">Hacia delante se calcula, hacia atrás se <em>culpa</em>.</h2>
+          <svg viewBox="0 0 760 210" style="width:100%; height:auto; margin: 4px 0 8px" role="img" aria-label="Cadena x, w, b hacia z, hacia la salida y hacia la pérdida, con las derivadas locales de vuelta">
+            <g font-family="JetBrains Mono" font-size="15" text-anchor="middle">
+              <rect x="10" y="30" width="120" height="56" rx="8" fill="#fbfaf6" stroke="#c9c3b3"/>
+              <text x="70" y="63" fill="#1a1f6c">x · w · b</text>
+              <rect x="180" y="30" width="160" height="56" rx="8" fill="#fbfaf6" stroke="#c9c3b3"/>
+              <text x="260" y="63" fill="#1a1f6c">z = w·x + b</text>
+              <rect x="390" y="30" width="130" height="56" rx="8" fill="#fbfaf6" stroke="#c9c3b3"/>
+              <text x="455" y="63" fill="#1a1f6c">ŷ = σ(z)</text>
+              <rect x="570" y="30" width="180" height="56" rx="8" fill="#1a1f6c"/>
+              <text x="660" y="63" fill="#fff">L = (ŷ − y)²</text>
+            </g>
+            <g stroke="#1a1f6c" stroke-width="1.5" fill="none">
+              <path d="M132 48 H176"/><path d="M170 43 L177 48 L170 53"/>
+              <path d="M342 48 H386"/><path d="M380 43 L387 48 L380 53"/>
+              <path d="M522 48 H566"/><path d="M560 43 L567 48 L560 53"/>
+            </g>
+            <g stroke="#ff5700" stroke-width="1.8" fill="none">
+              <path d="M566 72 H524"/><path d="M530 67 L523 72 L530 77"/>
+              <path d="M386 72 H344"/><path d="M350 67 L343 72 L350 77"/>
+              <path d="M176 72 H134"/><path d="M140 67 L133 72 L140 77"/>
+            </g>
+            <g font-family="JetBrains Mono" font-size="13" fill="#c8410f" text-anchor="middle">
+              <text x="155" y="122">∂z/∂w = x</text>
+              <text x="365" y="122">∂ŷ/∂z = ŷ(1 − ŷ)</text>
+              <text x="580" y="122">∂L/∂ŷ = 2(ŷ − y)</text>
+            </g>
+            <text x="380" y="180" font-family="JetBrains Mono" font-size="20" fill="#1a1f6c" text-anchor="middle">∂L/∂w = ∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂w</text>
+          </svg>
+          <div class="two-col">
+            <p class="lead">
+              Cada caja solo sabe su <em>derivada local</em>. Para saber cuánto
+              influye w en la pérdida, se <strong>multiplican</strong> las
+              derivadas locales del camino, empezando por el final.
+            </p>
+            <p class="note">
+              En una red profunda es igual, capa a capa: el gradiente de una
+              capa reutiliza el producto ya calculado para la capa de después. Por eso
+              backprop cuesta lo mismo que una pasada hacia delante. Keras lo
+              hace solo (<em>diferenciación automática</em>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 — Backprop con números -->
+      <section class="slide" data-title="Backprop con números">
+        <div class="slide-inner">
+          <span class="kicker">La misma cadena, con números</span>
+          <h2 class="h2">Una vuelta completa: <em>adelante y atrás</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot"></span>Hacia delante · x = 2, w = 0,5, b = 0, y = 1</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">z = 0,5 · 2 + 0 = 1</span>
+                <span class="pt-c">ŷ = σ(1) = 0,731</span>
+                <span class="pt-f">L = (0,731 − 1)² = 0,072</span>
+              </div></div>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>Hacia atrás · multiplica lo local</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">∂L/∂ŷ = 2(0,731 − 1) = −0,538</span>
+                <span class="pt-c">∂ŷ/∂z = 0,731 · 0,269 = 0,197</span>
+                <span class="pt-c">∂L/∂w = −0,538 · 0,197 · 2 = −0,212</span>
+                <span class="pt-c">∂L/∂b = −0,538 · 0,197 · 1 = −0,106</span>
+                <span class="pt-f">con η = 1: w = 0,712 → L baja a 0,038</span>
+              </div></div>
+            </div>
+          </div>
+          <p class="note">
+            El gradiente es negativo: subir w baja la pérdida, y el paso sube w.
+            Fíjate en el factor <strong>σ′ = 0,197</strong>: nunca pasa de 0,25.
+            Si apilas muchas sigmoides, esos factores se multiplican… (bloque 04).
+            Con entropía cruzada, ese factor se cancela y queda
+            <code>∂L/∂z = ŷ − y</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 12 — DIVISOR 3 · BATCH -->
+      <section class="slide slide-divider" data-title="Batch, mini-batch y SGD">
+        <div class="divider-inner">
+          <span class="divider-num">— 03 —</span>
           <h2 class="divider-title">¿Cuántos ejemplos<br />por <em>paso</em>?</h2>
           <p class="divider-sub">
             Antes de dar cada paso, ¿miramos todos los datos, uno solo, o un
@@ -201,7 +421,7 @@
         </div>
       </section>
 
-      <!-- 07 — Batch vs mini-batch vs SGD -->
+      <!-- 13 — Batch vs mini-batch vs SGD -->
       <section class="slide" data-title="Tres formas de dar el paso">
         <div class="slide-inner">
           <span class="kicker">El tamaño del lote</span>
@@ -234,7 +454,7 @@
         </div>
       </section>
 
-      <!-- 08 — Época y batch size -->
+      <!-- 14 — Época y batch size -->
       <section class="slide" data-title="Época y batch size">
         <div class="slide-inner">
           <span class="kicker">El vocabulario del entrenamiento</span>
@@ -263,10 +483,198 @@
         </div>
       </section>
 
-      <!-- 09 — DIVISOR 3 -->
+      <!-- 15 — Ejercicio B: cuenta las iteraciones -->
+      <section class="slide slide-exercise" data-title="Cuenta las iteraciones">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio B · por parejas, 5 minutos</span>
+          <h2 class="h2 h2-ex">¿Cuántos <em>pasos</em> da la red?</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># tu dataset de entrenamiento</span><br />
+              N &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="c-kw">10 000</span> ejemplos<br />
+              batch_size = <span class="c-kw">32</span><br />
+              epochs &nbsp;&nbsp;&nbsp;&nbsp;= <span class="c-kw">20</span><br />
+              <br />
+              <span class="c-com"># cada iteración tarda 50 ms en la GPU</span><br />
+              <br />
+              model.fit(X, y, batch_size=<span class="c-kw">32</span>,<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;epochs=<span class="c-kw">20</span>)
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) ¿Cuántas <strong>iteraciones</strong> tiene una época? ¿Cuántos ejemplos lleva el último batch?</li>
+                <li>b) ¿Cuántas <strong>actualizaciones de pesos</strong> en total tras las 20 épocas?</li>
+                <li>c) ¿Cuánto tarda una época?</li>
+                <li>d) ¿Y si usas SGD puro (batch 1)? ¿Y batch completo? ¿Y batch 256?</li>
+              </ul>
+              <p class="note">Recuerda: una iteración = un batch = una actualización de pesos.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 — Solución B -->
+      <section class="slide" data-title="Solución · iteraciones">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio B · soluciones</span>
+          <h2 class="h2">313 pasos por <em>época</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>N = 10 000 · batch 32 · 20 épocas</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) 10 000 / 32 = 312,5 → 313 iteraciones</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;312 batches de 32 + uno de 16</span>
+                <span class="pt-c">b) 313 · 20 = 6 260 actualizaciones</span>
+                <span class="pt-c">c) 313 · 0,05 s ≈ 15,7 s por época</span>
+                <span class="pt-t">d) batch 1 → 10 000 por época · completo → 1</span>
+                <span class="pt-f">&nbsp;&nbsp;&nbsp;batch 256 → 40 (39 de 256 + uno de 16)</span>
+              </div></div>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>Se <strong>redondea hacia arriba</strong>: Keras no tira los ejemplos sobrantes, hace un último batch más pequeño. Es lo que ves en el log: <code>313/313</code>.</li>
+                <li>Batch 256 da unas 8 veces menos pasos por época, pero cada uno es más estable y la GPU los procesa en paralelo: la época suele tardar <em>menos</em>.</li>
+                <li>Por eso, al cambiar el batch size conviene reajustar el learning rate: menos pasos, pero más fiables.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 — DIVISOR 4 · QUE EL GRADIENTE LLEGUE -->
+      <section class="slide slide-divider" data-title="Que el gradiente llegue">
+        <div class="divider-inner">
+          <span class="divider-num">— 04 —</span>
+          <h2 class="divider-title">Que el gradiente<br /><em>llegue</em>.</h2>
+          <p class="divider-sub">
+            El gradiente viaja hacia atrás multiplicándose capa a capa. Si los
+            pesos arrancan mal o las activaciones lo encogen, las primeras capas
+            no aprenden nada.
+          </p>
+        </div>
+      </section>
+
+      <!-- 18 — Inicialización -->
+      <section class="slide" data-title="Inicialización de pesos">
+        <div class="slide-inner">
+          <span class="kicker">Antes del primer paso</span>
+          <h2 class="h2">¿Por qué no empezar con todo a <em>cero</em>?</h2>
+          <div class="two-col">
+            <div>
+              <ul class="neuron-notes">
+                <li><strong>Todo a cero (o todo igual)</strong>: todas las neuronas de una capa calculan lo mismo y reciben el mismo gradiente. Nunca se diferencian: es como tener <em>una</em> neurona. Hay que romper la <strong>simetría</strong> con azar.</li>
+                <li><strong>Azar demasiado grande</strong>: las activaciones crecen capa a capa, las sigmoides se saturan y los gradientes explotan.</li>
+                <li><strong>Azar demasiado pequeño</strong>: la señal se apaga capa a capa y el gradiente llega casi nulo.</li>
+              </ul>
+              <p class="note">
+                Idea de Glorot y He: elegir la varianza para que la señal
+                <strong>mantenga su escala</strong> al cruzar cada capa. Cuantas
+                más entradas tiene una neurona, más pequeños sus pesos. Los
+                sesgos sí pueden empezar a cero.
+              </p>
+            </div>
+            <div>
+              <div class="prompt-box">
+                <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>Dos recetas</div>
+                <div class="prompt-good"><div class="prompt-text">
+                  <span class="pt-c">Glorot (Xavier): Var(w) = 2 / (n_in + n_out)</span>
+                  <span class="pt-t">&nbsp;&nbsp;→ sigmoide y tanh · por defecto en Keras</span>
+                  <span class="pt-c">He: Var(w) = 2 / n_in</span>
+                  <span class="pt-t">&nbsp;&nbsp;→ ReLU (que apaga la mitad de la señal)</span>
+                  <span class="pt-f">n_in = 256 con He → desviación ≈ 0,088</span>
+                </div></div>
+              </div>
+              <div class="code-block" style="margin-top:16px">
+                Dense(<span class="c-kw">128</span>, activation=<span class="c-str">"relu"</span>,<br />
+                &nbsp;&nbsp;kernel_initializer=<span class="c-str">"he_normal"</span>)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 19 — Gradientes que se desvanecen -->
+      <section class="slide" data-title="Gradientes que se desvanecen">
+        <div class="slide-inner">
+          <span class="kicker">Sigmoide vs ReLU</span>
+          <h2 class="h2">Gradientes que se <em>desvanecen</em> o explotan.</h2>
+          <div class="two-col">
+            <div>
+              <svg viewBox="0 0 340 215" style="width:100%; height:auto" role="img" aria-label="Sigmoide, su derivada con máximo 0,25 y la derivada de ReLU que vale 0 o 1">
+                <line x1="20" y1="180" x2="320" y2="180" stroke="#c9c3b3"/>
+                <line x1="170" y1="20" x2="170" y2="180" stroke="#e2ded0"/>
+                <line x1="20" y1="30" x2="320" y2="30" stroke="#e2ded0" stroke-dasharray="3 4"/>
+                <line x1="20" y1="142.5" x2="320" y2="142.5" stroke="#e2ded0" stroke-dasharray="3 4"/>
+                <path d="M20 179.6 L40 179.2 L60 178.2 L80 176 L95 172.9 L110 167.5 L120 162.1 L130 154.8 L140 145.3 L150 133.5 L160 119.8 L170 105 L180 90.2 L190 76.5 L200 64.7 L210 55.2 L220 47.9 L230 42.5 L245 37.1 L260 34 L280 31.8 L300 30.8 L320 30.4" fill="none" stroke="#7c80a6" stroke-width="2"/>
+                <path d="M20 179.6 L60 178.2 L80 176.1 L100 171.9 L115 166.5 L130 159 L140 153.3 L150 147.9 L160 144 L170 142.5 L180 144 L190 147.9 L200 153.3 L210 159 L225 166.5 L240 171.9 L260 176.1 L280 178.2 L320 179.6" fill="none" stroke="#ff5700" stroke-width="2.5"/>
+                <path d="M20 180 H170 V30 H320" fill="none" stroke="#0796a3" stroke-width="2.5" stroke-dasharray="7 4"/>
+                <g font-family="JetBrains Mono" font-size="11">
+                  <text x="226" y="62" fill="#7c80a6">σ(z)</text>
+                  <text x="196" y="138" fill="#c8410f">σ′(z) ≤ 0,25</text>
+                  <text x="236" y="24" fill="#0796a3">ReLU′ = 1</text>
+                  <text x="30" y="172" fill="#0796a3">ReLU′ = 0</text>
+                  <text x="2" y="34" fill="#7c80a6">1</text>
+                  <text x="4" y="146" fill="#7c80a6">¼</text>
+                </g>
+                <text x="170" y="204" font-family="Inter Tight" font-size="11" fill="#7c80a6" text-anchor="middle">z</text>
+              </svg>
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li><strong>Se desvanece</strong>: con sigmoides, cada capa multiplica por σ′ ≤ 0,25. Diez capas: 0,25¹⁰ ≈ 10⁻⁶. Las primeras capas casi no se mueven.</li>
+                <li><strong>Explota</strong>: si cada capa multiplica por 1,5, veinte capas dan ×3 325. La pérdida salta y acaba en <code>NaN</code>.</li>
+                <li><strong>ReLU</strong> deja pasar el gradiente tal cual (derivada 1) donde está activa. Riesgo: neuronas «muertas» siempre en 0 → <em>Leaky ReLU</em>.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="note">
+            Remedios: <strong>ReLU</strong> en las capas ocultas (sigmoide solo en
+            la salida binaria), <strong>buena inicialización</strong> (He),
+            <em>gradient clipping</em> contra la explosión
+            (<code>Adam(clipnorm=1.0)</code>) y, más adelante, batch norm y
+            conexiones residuales.
+          </p>
+        </div>
+      </section>
+
+      <!-- 20 — Mínimos locales y puntos de silla -->
+      <section class="slide" data-title="Mínimos y sillas">
+        <div class="slide-inner">
+          <span class="kicker">El paisaje real</span>
+          <h2 class="h2">Mínimos locales y puntos de <em>silla</em>.</h2>
+          <svg viewBox="0 0 760 200" style="width:100%; height:auto; margin: 0 0 8px" role="img" aria-label="Paisaje de pérdida con un mínimo local, una meseta y un mínimo global">
+            <path d="M20 30 C90 30 120 125 170 125 C220 125 235 75 290 72 C340 70 380 70 430 74 C490 80 520 172 580 172 C640 172 700 110 740 40" fill="none" stroke="#1a1f6c" stroke-width="2.5"/>
+            <circle cx="170" cy="115" r="9" fill="#ff5700"/>
+            <circle cx="360" cy="61" r="9" fill="#0796a3"/>
+            <circle cx="580" cy="172" r="5" fill="#1a1f6c"/>
+            <g font-family="Inter Tight" font-size="14" text-anchor="middle">
+              <text x="170" y="152" fill="#c8410f">mínimo local</text>
+              <text x="360" y="104" fill="#0796a3">meseta / silla: gradiente ≈ 0</text>
+              <text x="580" y="195" fill="#1a1f6c">mínimo global</text>
+            </g>
+          </svg>
+          <div class="two-col">
+            <div>
+              <p class="lead">
+                Donde el gradiente vale cero, el paso se detiene. Pero en una red
+                con <em>millones</em> de pesos, casi ningún punto así es un mínimo
+                malo: es una <strong>silla</strong>, que baja en unas direcciones
+                y sube en otras, como <code>x² − y²</code>.
+              </p>
+            </div>
+            <ul class="neuron-notes">
+              <li>Los mínimos locales de redes grandes suelen ser casi tan buenos como el global: no hace falta el mejor.</li>
+              <li>El problema real son las <strong>mesetas y sillas</strong>: zonas planas donde el avance se frena.</li>
+              <li>El <strong>ruido del mini-batch</strong> y el <strong>momentum</strong> (bloque 06) ayudan a salir de ellas.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 21 — DIVISOR 5 · LEARNING RATE -->
       <section class="slide slide-divider" data-title="El learning rate">
         <div class="divider-inner">
-          <span class="divider-num">— 03 —</span>
+          <span class="divider-num">— 05 —</span>
           <h2 class="divider-title">El <em>learning<br />rate</em>.</h2>
           <p class="divider-sub">
             Si tuvieras que ajustar <em>un solo</em> hiperparámetro, sería este.
@@ -275,7 +683,7 @@
         </div>
       </section>
 
-      <!-- 10 — LR: tres regímenes -->
+      <!-- 22 — LR: tres regímenes -->
       <section class="slide" data-title="El tamaño del paso">
         <div class="slide-inner">
           <span class="kicker">η · el tamaño del paso</span>
@@ -301,7 +709,7 @@
         </div>
       </section>
 
-      <!-- 11 — LR scheduling -->
+      <!-- 23 — LR scheduling -->
       <section class="slide" data-title="Programar el learning rate">
         <div class="slide-inner">
           <span class="kicker">Learning rate scheduling</span>
@@ -317,24 +725,134 @@
                 <li><strong>Decay</strong>: bajar η por escalones o de forma continua.</li>
                 <li><strong>Warmup</strong>: arrancar pequeñito y subir al inicio (clave en Transformers).</li>
                 <li><strong>Cosine</strong>: bajarlo suavemente siguiendo un coseno.</li>
+                <li><strong>Al estancarse</strong>: <code>ReduceLROnPlateau</code> divide η cuando la pérdida de validación deja de bajar.</li>
               </ul>
             </div>
-            <div class="prompt-box">
-              <div class="prompt-head"><span class="prompt-dot"></span>La intuición del aterrizaje</div>
-              <div class="prompt-good"><div class="prompt-text">
-                <span class="pt-c">al principio: zancadas para acercarte</span>
-                <span class="pt-t">al final: pasitos para no pasarte</span>
-                <span class="pt-f">como un avión que reduce al aterrizar</span>
-              </div></div>
+            <div>
+              <svg viewBox="0 0 420 175" style="width:100%; height:auto" role="img" aria-label="Tres programaciones del learning rate a lo largo de las épocas: fijo, por escalones y coseno con warmup">
+                <line x1="40" y1="140" x2="405" y2="140" stroke="#c9c3b3"/>
+                <line x1="40" y1="25" x2="40" y2="140" stroke="#c9c3b3"/>
+                <path d="M40 70 H400" stroke="#c9c3b3" stroke-width="2" stroke-dasharray="6 5"/>
+                <path d="M40 40 H184 V90 H292 V115 H400" fill="none" stroke="#3b4080" stroke-width="2.2"/>
+                <path d="M40 140 L68.8 40 L83.2 40.5 L97.6 41.9 L112 44.1 L126.4 47.3 L140.8 51.2 L155.2 55.9 L169.6 61.2 L184 67 L198.4 73.3 L212.8 79.8 L227.2 86.6 L241.6 93.4 L256 100.2 L270.4 106.7 L284.8 113 L299.2 118.8 L313.6 124.1 L328 128.8 L342.4 132.7 L356.8 135.9 L371.2 138.1 L385.6 139.5 L400 140" fill="none" stroke="#ff5700" stroke-width="2.5"/>
+                <g font-family="JetBrains Mono" font-size="11">
+                  <text x="330" y="64" fill="#7c80a6">fijo</text>
+                  <text x="196" y="36" fill="#3b4080">escalones</text>
+                  <text x="78" y="30" fill="#c8410f">warmup + coseno</text>
+                </g>
+                <g font-family="Inter Tight" font-size="11" fill="#7c80a6" text-anchor="middle">
+                  <text x="220" y="160">épocas</text>
+                  <text x="24" y="88">η</text>
+                </g>
+              </svg>
+              <p class="note">
+                Como un avión al aterrizar: zancadas para acercarte, pasitos
+                para no pasarte.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 12 — DIVISOR 4 -->
+      <!-- 24 — Cuándo parar -->
+      <section class="slide" data-title="Cuándo parar">
+        <div class="slide-inner">
+          <span class="kicker">Criterio de parada</span>
+          <h2 class="h2">¿Cuántas épocas? Las que <em>sirvan</em>.</h2>
+          <div class="two-col">
+            <div>
+              <p class="lead">
+                El número de épocas no se adivina: se pone un máximo generoso y
+                se deja que la <strong>pérdida de validación</strong> diga cuándo
+                parar. Eso es <em>early stopping</em>.
+              </p>
+              <ul class="neuron-notes">
+                <li>Vigila <code>val_loss</code> al final de cada época.</li>
+                <li>Si no mejora en <code>patience</code> épocas seguidas, para.</li>
+                <li>Recupera los pesos de la <strong>mejor</strong> época, no los últimos.</li>
+              </ul>
+              <p class="note">
+                Aquí lo vemos como <em>criterio de parada</em> del optimizador.
+                Por qué funciona como regularización lo verás en el
+                <strong>Tema 2.4</strong>.
+              </p>
+            </div>
+            <div class="code-block">
+              <span class="c-com"># schedule + parada, juntos</span><br />
+              cbs = [<br />
+              &nbsp;&nbsp;ReduceLROnPlateau(<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;monitor=<span class="c-str">"val_loss"</span>,<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;factor=<span class="c-kw">0.5</span>, patience=<span class="c-kw">3</span>),<br />
+              &nbsp;&nbsp;EarlyStopping(<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;monitor=<span class="c-str">"val_loss"</span>,<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;patience=<span class="c-kw">8</span>,<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;restore_best_weights=<span class="c-kw">True</span>)]<br />
+              <br />
+              model.fit(X, y, epochs=<span class="c-kw">200</span>,<br />
+              &nbsp;&nbsp;validation_split=<span class="c-kw">0.2</span>,<br />
+              &nbsp;&nbsp;callbacks=cbs)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 25 — Leer la curva de pérdida -->
+      <section class="slide" data-title="Leer la curva">
+        <div class="slide-inner">
+          <span class="kicker">El electrocardiograma del entrenamiento</span>
+          <h2 class="h2">Leer la curva de <em>pérdida</em>.</h2>
+          <div class="fn-grid">
+            <div class="fn-card">
+              <h4>Sana</h4>
+              <svg viewBox="0 0 200 100" style="width:100%; height:auto; max-height:84px" aria-hidden="true">
+                <path d="M10 8 V92 H195" fill="none" stroke="#c9c3b3"/>
+                <path d="M14 14 C40 60 80 78 190 84" fill="none" stroke="#0796a3" stroke-width="2.5"/>
+              </svg>
+              <p>Baja rápido y se aplana poco a poco.</p>
+              <span class="fn-use">→ sigue así</span>
+            </div>
+            <div class="fn-card">
+              <h4>LR demasiado alto</h4>
+              <svg viewBox="0 0 200 100" style="width:100%; height:auto; max-height:84px" aria-hidden="true">
+                <path d="M10 8 V92 H195" fill="none" stroke="#c9c3b3"/>
+                <path d="M14 50 L30 70 L46 38 L62 64 L78 30 L94 58 L110 24 L126 48 L142 16 L158 36 L170 10" fill="none" stroke="#ff5700" stroke-width="2.5"/>
+                <text x="176" y="20" font-family="JetBrains Mono" font-size="12" fill="#c8410f">NaN</text>
+              </svg>
+              <p>Salta, sube o acaba en NaN.</p>
+              <span class="fn-use">→ η ÷ 10 o clipnorm</span>
+            </div>
+            <div class="fn-card">
+              <h4>LR demasiado bajo</h4>
+              <svg viewBox="0 0 200 100" style="width:100%; height:auto; max-height:84px" aria-hidden="true">
+                <path d="M10 8 V92 H195" fill="none" stroke="#c9c3b3"/>
+                <path d="M14 16 C60 22 120 30 190 40" fill="none" stroke="#3b4080" stroke-width="2.5"/>
+              </svg>
+              <p>Baja, pero casi en línea recta y muy despacio.</p>
+              <span class="fn-use">→ η × 3 o × 10</span>
+            </div>
+            <div class="fn-card">
+              <h4>Meseta</h4>
+              <svg viewBox="0 0 200 100" style="width:100%; height:auto; max-height:84px" aria-hidden="true">
+                <path d="M10 8 V92 H195" fill="none" stroke="#c9c3b3"/>
+                <path d="M14 14 C26 40 36 46 52 46 L120 48 C134 49 140 74 156 80 L190 84" fill="none" stroke="#1a1f6c" stroke-width="2.5"/>
+              </svg>
+              <p>Se estanca y de pronto vuelve a bajar: una silla.</p>
+              <span class="fn-use">→ paciencia, momentum</span>
+            </div>
+          </div>
+          <p class="note">
+            Con mini-batch la curva siempre tiene <em>dientes de sierra</em>: mira
+            la tendencia, no cada punto. Si además pintas la de validación y se
+            separa de la de entrenamiento, eso ya no es el optimizador: es
+            <strong>sobreajuste</strong> (Tema 2.4).
+          </p>
+        </div>
+      </section>
+
+      <!-- 26 — DIVISOR 6 · OPTIMIZADORES -->
       <section class="slide slide-divider" data-title="Optimizadores modernos">
         <div class="divider-inner">
-          <span class="divider-num">— 04 —</span>
+          <span class="divider-num">— 06 —</span>
           <h2 class="divider-title">Optimizadores<br /><em>modernos</em>.</h2>
           <p class="divider-sub">
             El SGD puro zigzaguea y se atasca. Tres ideas lo mejoran:
@@ -343,7 +861,7 @@
         </div>
       </section>
 
-      <!-- 13 — Momentum -->
+      <!-- 27 — Momentum -->
       <section class="slide" data-title="Momentum">
         <div class="slide-inner">
           <span class="kicker">Idea 1 · inercia</span>
@@ -373,7 +891,63 @@
         </div>
       </section>
 
-      <!-- 14 — RMSProp / adaptativo -->
+      <!-- 28 — Ejercicio C: un paso con momentum -->
+      <section class="slide slide-exercise" data-title="Un paso con momentum">
+        <div class="slide-inner">
+          <span class="kicker kicker-ex">Ejercicio C · por parejas, 7 minutos</span>
+          <h2 class="h2 h2-ex">La bola que <em>no frena</em>.</h2>
+          <div class="two-col">
+            <div class="code-block">
+              <span class="c-com"># la misma colina del ejercicio A</span><br />
+              L(w) = (w − <span class="c-kw">5</span>)² &nbsp;&nbsp;∇L = <span class="c-kw">2</span>·(w − <span class="c-kw">5</span>)<br />
+              <br />
+              <span class="c-com"># estado actual, a mitad de entrenamiento</span><br />
+              w = <span class="c-kw">3</span> &nbsp;&nbsp;&nbsp;v = <span class="c-kw">0,5</span><br />
+              η = <span class="c-kw">0,1</span> &nbsp;β = <span class="c-kw">0,9</span><br />
+              <br />
+              <span class="c-com"># regla con momentum</span><br />
+              v ← β·v − η·∇L<br />
+              w ← w + v
+            </div>
+            <div>
+              <ul class="neuron-notes">
+                <li>a) Da <strong>un paso con momentum</strong>: calcula ∇L, la nueva v y la nueva w.</li>
+                <li>b) Compara con un paso de SGD sin momentum desde w = 3. ¿Cuál avanza más?</li>
+                <li>c) Da un <strong>segundo</strong> y un <strong>tercer</strong> paso con momentum. ¿Dónde acaba w? ¿Qué ha pasado?</li>
+              </ul>
+              <p class="note">Pista: v es una velocidad. Mira su signo y cómo cambia cuando el gradiente se hace pequeño.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 29 — Solución C -->
+      <section class="slide" data-title="Solución · momentum">
+        <div class="slide-inner">
+          <span class="kicker">Ejercicio C · soluciones</span>
+          <h2 class="h2">Acelera… y se <em>pasa</em>.</h2>
+          <div class="two-col">
+            <div class="prompt-box">
+              <div class="prompt-head"><span class="prompt-dot prompt-dot-good"></span>paso · ∇L · v · w</div>
+              <div class="prompt-good"><div class="prompt-text">
+                <span class="pt-c">a) ∇L(3) = −4</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;v = 0,9·0,5 + 0,4 = 0,85 → w = 3,85</span>
+                <span class="pt-t">b) SGD: w = 3 + 0,4 = 3,4 (momentum: el doble)</span>
+                <span class="pt-c">c) ∇L = −2,3 → v = 0,995 → w = 4,845</span>
+                <span class="pt-c">&nbsp;&nbsp;&nbsp;∇L = −0,31 → v = 0,9265 → w = 5,77</span>
+                <span class="pt-f">se pasa del mínimo (5): la inercia manda</span>
+              </div></div>
+            </div>
+            <ul class="neuron-notes">
+              <li>La velocidad <strong>sigue creciendo</strong> aunque el gradiente se encoja: el 90 % del impulso anterior pesa más que el empujón nuevo.</li>
+              <li>Al pasarse, el gradiente cambia de signo y empieza a frenar la bola: oscila alrededor del 5 y se va calmando.</li>
+              <li>En un valle alargado esa inercia es justo lo que interesa: los zigzags se cancelan y lo que se acumula es la dirección buena.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 30 — RMSProp / adaptativo -->
       <section class="slide" data-title="Paso adaptativo">
         <div class="slide-inner">
           <span class="kicker">Idea 2 · un paso por peso</span>
@@ -397,11 +971,11 @@
         </div>
       </section>
 
-      <!-- 15 — Adam -->
-      <section class="slide slide-exercise" data-title="Adam">
+      <!-- 31 — Adam -->
+      <section class="slide" data-title="Adam">
         <div class="slide-inner">
-          <span class="kicker kicker-ex">Idea 3 · lo mejor de ambas</span>
-          <h2 class="h2 h2-ex">Y así llegamos a <em>Adam</em>.</h2>
+          <span class="kicker">Idea 3 · lo mejor de ambas</span>
+          <h2 class="h2">Y así llegamos a <em>Adam</em>.</h2>
           <div class="two-col">
             <div>
               <p class="lead">
@@ -428,15 +1002,50 @@
         </div>
       </section>
 
-      <!-- 16 — Ideas -->
+      <!-- 32 — Qué optimizador elegir -->
+      <section class="slide" data-title="Qué optimizador elegir">
+        <div class="slide-inner">
+          <span class="kicker">Receta práctica</span>
+          <h2 class="h2">¿Qué optimizador <em>elijo</em>?</h2>
+          <div class="two-col">
+            <ul class="neuron-notes">
+              <li><strong>1. Empieza con Adam, η = 10⁻³.</strong> Funciona razonablemente casi siempre.</li>
+              <li><strong>2. Prueba η en escala logarítmica</strong>: 10⁻⁴, 3·10⁻⁴, 10⁻³, 3·10⁻³. Más vale 4 pruebas cortas que una larga.</li>
+              <li><strong>3. ¿Pérdida en NaN o saltando?</strong> Baja η × 10 y añade <code>clipnorm</code>.</li>
+              <li><strong>4. Para exprimir el último punto</strong> (visión, entrenamientos largos): SGD con momentum 0,9 y un schedule suele generalizar algo mejor.</li>
+              <li><strong>5. Añade un schedule y early stopping</strong> cuando la curva ya baje bien.</li>
+            </ul>
+            <div>
+              <div class="code-block">
+                <span class="c-com"># el punto de partida</span><br />
+                opt = keras.optimizers.Adam(<span class="c-kw">1e-3</span>)<br />
+                <br />
+                <span class="c-com"># la alternativa clásica</span><br />
+                opt = keras.optimizers.SGD(<span class="c-kw">0.01</span>,<br />
+                &nbsp;&nbsp;momentum=<span class="c-kw">0.9</span>, nesterov=<span class="c-kw">True</span>)<br />
+                <br />
+                <span class="c-com"># si los gradientes explotan</span><br />
+                opt = keras.optimizers.Adam(<br />
+                &nbsp;&nbsp;<span class="c-kw">1e-3</span>, clipnorm=<span class="c-kw">1.0</span>)
+              </div>
+              <p class="note">
+                Cambia <strong>una cosa cada vez</strong> y compara curvas. Si
+                cambias el batch size, vuelve a ajustar η.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 33 — Ideas -->
       <section class="slide" data-title="Ideas">
         <div class="slide-inner">
           <span class="kicker">Resumen del Tema 2</span>
           <h2 class="h2">Ideas para <em>llevarte</em>.</h2>
           <div class="close-grid">
-            <div class="close-item"><span class="close-num">01 · QUÉ</span><h3>Bajar la colina</h3><p>Entrenar es descender la pérdida siguiendo <code>−∇L</code>, a pasitos: <code>w ← w − η·∇L</code>.</p></div>
-            <div class="close-item"><span class="close-num">02 · CÓMO</span><h3>Mini-batch</h3><p>Un puñado de ejemplos por paso: el equilibrio entre velocidad, memoria y estabilidad.</p></div>
-            <div class="close-item"><span class="close-num">03 · LA PALANCA</span><h3>Learning rate y Adam</h3><p>El LR es el hiperparámetro clave; Adam (momentum + adaptativo) es el punto de partida seguro.</p></div>
+            <div class="close-item"><span class="close-num">01 · QUÉ</span><h3>Bajar la colina</h3><p>Pérdida adecuada (MSE o entropía cruzada), gradiente por la regla de la cadena y pasitos: <code>w ← w − η·∇L</code>.</p></div>
+            <div class="close-item"><span class="close-num">02 · CÓMO</span><h3>Mini-batch y que llegue</h3><p>Un puñado de ejemplos por paso. ReLU e inicialización He para que el gradiente no se desvanezca.</p></div>
+            <div class="close-item"><span class="close-num">03 · LA PALANCA</span><h3>Learning rate y Adam</h3><p>El LR es el hiperparámetro clave: prográmalo y lee la curva. Adam es el punto de partida seguro.</p></div>
           </div>
           <div class="close-next">
             <span>Práctica y laboratorio</span>
@@ -445,7 +1054,7 @@
         </div>
       </section>
 
-      <!-- 17 — Cierre -->
+      <!-- 34 — Cierre -->
       <section class="slide slide-close" data-title="Cierre">
         <div class="slide-inner">
           <span class="kicker">Cierre del Tema 2</span>
