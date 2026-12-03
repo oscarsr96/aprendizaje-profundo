@@ -1,0 +1,3162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Expedición GRADIENTE · Escape Room Tema 2</title>
+<meta name="description" content="Escape room del Tema 2 de Aprendizaje Profundo (CUNEF): perceptrón, perceptrón multicapa, entrenamiento y sobreajuste y regularización.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+:root{--bg:#0b1724;--panel:rgba(12,28,46,.93);--text:#dbe9f5;--accent:#ff7a1a;--success:#4ade80;--error:#f87171;--border:#3d6f96;--code-bg:rgba(6,16,28,.92);--code-text:#9fd3ff}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Press Start 2P',monospace;min-height:100vh;display:flex;justify-content:center;padding:20px;padding-bottom:max(20px,env(safe-area-inset-bottom));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));line-height:1.8}
+#three-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#wrapper{display:flex;gap:20px;width:100%;max-width:1400px;align-items:flex-start;perspective:1200px}
+#app{flex:1;min-width:0;max-width:960px;transform-style:preserve-3d;border-radius:8px;transition:box-shadow .8s ease}
+#schemaPanel{width:420px;flex-shrink:0;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--panel);backdrop-filter:blur(8px);border:4px solid var(--border);padding:20px;display:none;animation:fadeIn .3s}
+#schemaPanel.visible{display:block}
+#schemaPanel h2{font-size:.9em;color:var(--accent);margin-bottom:12px;text-align:center}
+#schemaPanel pre{font-family:'Courier New',monospace;font-size:12px;color:var(--code-text);background:var(--code-bg);padding:12px;white-space:pre-wrap;line-height:1.8;border:2px solid var(--border)}
+#schemaPanel .close-btn{margin-top:12px;display:block;width:100%;font-size:.65em}
+.screen{animation:screenEnter .6s ease-out}
+@keyframes screenEnter{0%{opacity:0;transform:rotateY(-8deg) translateZ(-40px) scale(.97)}100%{opacity:1;transform:rotateY(0) translateZ(0) scale(1)}}
+.screen-exit{animation:screenExit .3s ease-in forwards}
+@keyframes screenExit{0%{opacity:1;transform:rotateY(0) translateZ(0) scale(1)}100%{opacity:0;transform:rotateY(8deg) translateZ(-40px) scale(.97)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.7}}
+.title-screen{text-align:center;padding-top:12vh}
+.title-screen h1{font-size:2.2em;color:var(--accent);text-shadow:0 0 20px rgba(255,122,26,.5),0 0 60px rgba(255,122,26,.2);margin-bottom:10px;line-height:1.4}
+.title-screen .subtitle{font-size:.9em;margin-bottom:40px;opacity:.8}
+.title-screen .swords{font-size:3em;margin-bottom:20px;animation:flicker 3s infinite}
+input[type="text"]{font-family:'Press Start 2P',monospace;background:var(--code-bg);color:var(--code-text);border:3px solid var(--border);padding:12px;font-size:.85em;width:100%;max-width:420px;outline:none;display:block;margin:0 auto 15px;-webkit-appearance:none;appearance:none}
+input[type="text"]:focus{border-color:var(--accent);box-shadow:0 0 10px rgba(255,122,26,.3)}
+button{font-family:'Press Start 2P',monospace;background:var(--accent);color:#1a0c02;border:none;padding:12px 24px;font-size:.8em;cursor:pointer;margin-top:10px;transition:all .2s;touch-action:manipulation;min-height:44px}
+button:hover{background:#ffa15c;transform:scale(1.05)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:3px solid var(--border);margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.hearts{font-size:1.5em;letter-spacing:5px}
+.heart{color:var(--error);transition:all .3s}
+.heart.dead{color:#3a2020;filter:grayscale(1)}
+.progress{font-size:.75em;opacity:.8}
+.schema-btn{font-size:.7em;padding:10px 18px;background:var(--accent);border:3px solid #ffa15c;color:#1a0c02;letter-spacing:1px;box-shadow:0 0 12px rgba(255,122,26,.3)}
+.schema-btn:hover{background:#ffa15c;box-shadow:0 0 20px rgba(255,122,26,.5)}
+.schema-btn.active{background:var(--success);border-color:#86efac;color:#000;box-shadow:0 0 12px rgba(74,222,128,.3)}
+.room-name{text-align:center;font-size:1.1em;color:var(--accent);margin-bottom:20px;padding:10px;border:2px solid var(--accent);background:rgba(255,122,26,.08);letter-spacing:2px}
+.narrative{font-size:.7em;font-style:italic;margin-bottom:20px;opacity:.85;line-height:2.2;padding:0 10px}
+.task-box{background:var(--panel);backdrop-filter:blur(6px);border:3px solid var(--border);padding:15px;margin-bottom:15px}
+.task-box h3{font-size:.8em;color:var(--accent);margin-bottom:10px}
+.task-box p{font-size:.7em;line-height:2.2}
+.question-text{font-size:.75em;line-height:2.2;margin-top:10px;padding:10px;background:rgba(0,0,0,.2);border-left:3px solid var(--accent)}
+code{background:rgba(0,0,0,.4);padding:2px 6px;color:var(--code-text);font-family:'Courier New',monospace;font-size:1.1em}
+.hint{font-size:.6em;opacity:.5;margin-bottom:15px;padding:5px 10px;border-left:3px solid var(--border)}
+.feedback{font-size:.7em;margin:15px 0;padding:12px 15px;line-height:2}
+.feedback.ok{color:var(--success);border-left:4px solid var(--success);background:rgba(74,222,128,.05)}
+.feedback.fail{color:var(--error);border-left:4px solid var(--error);background:rgba(239,68,68,.05)}
+.feedback.warn{color:#fbbf24;border-left:4px solid #fbbf24;background:rgba(251,191,36,.05)}
+.nav-row{display:flex;gap:10px;margin-top:15px}
+.nav-row button{flex:1}
+.prev-btn{background:var(--panel);border:2px solid var(--border);color:var(--text);font-size:.7em}
+.prev-btn:hover{border-color:var(--accent);background:var(--border)}
+.next-btn{font-size:.75em;padding:15px;background:var(--success);color:#000;letter-spacing:1px}
+.next-btn:hover{background:#86efac}
+.solved-badge{display:inline-block;background:var(--success);color:#000;font-size:.55em;padding:4px 10px;margin-left:10px;vertical-align:middle}
+.branch-screen{text-align:center;padding-top:5vh}
+.branch-screen h2{font-size:1.1em;color:var(--accent);margin-bottom:15px}
+.branch-options{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.branch-card{background:var(--panel);backdrop-filter:blur(6px);border:3px solid var(--border);padding:25px 20px;width:400px;cursor:pointer;transition:all .4s ease-out;text-align:center;transform-style:preserve-3d}
+.branch-card:hover{border-color:var(--accent);transform:perspective(800px) rotateY(-5deg) rotateX(3deg) translateY(-8px) scale(1.03);box-shadow:0 15px 40px rgba(255,122,26,.3),0 0 15px rgba(255,122,26,.15)}
+.branch-card:active{transform:perspective(800px) rotateY(0) rotateX(0) scale(.98);transition:all .1s}
+.branch-card h3{font-size:.85em;color:var(--accent);margin-bottom:12px}
+.branch-card p{font-size:.65em;line-height:2.2;opacity:.8}
+.branch-card .icon{font-size:2.5em;margin-bottom:10px}
+.victory-screen{text-align:center;padding-top:5vh}
+.victory-screen h1{color:#ffd700;font-size:1.7em;margin-bottom:5px;text-shadow:0 0 20px rgba(255,215,0,.5)}
+.victory-screen .trophy{font-size:3.5em;margin-bottom:10px;animation:pulse 2s infinite}
+.phrase-box{background:linear-gradient(135deg,rgba(8,20,34,.9),rgba(8,20,34,.9));backdrop-filter:blur(8px);border:4px solid #d4a76a;padding:30px;margin:25px auto;max-width:700px;box-shadow:0 0 40px rgba(212,167,106,.25),inset 0 0 30px rgba(0,0,0,.3)}
+.phrase-text{font-size:.75em;line-height:2.5;color:#ffd700}
+.completion-info{margin-top:25px;font-size:.65em;line-height:2.2;opacity:.8}
+.code-box{background:var(--code-bg);border:2px solid var(--border);padding:15px;margin:15px auto;max-width:400px;font-family:'Courier New',monospace;color:var(--code-text);font-size:16px;letter-spacing:3px}
+.instructions{font-size:.55em;margin-top:20px;opacity:.6;line-height:2.2}
+.gameover-screen{text-align:center;padding-top:12vh}
+.gameover-screen h1{color:var(--error);font-size:1.7em;margin-bottom:15px}
+.gameover-screen .skull{font-size:3.5em;margin-bottom:15px}
+.gameover-screen p{font-size:.75em;margin-bottom:25px;line-height:2}
+.intro-screen{text-align:center;padding-top:8vh;max-width:720px;margin:0 auto}
+.intro-screen h2{font-size:1.1em;color:var(--accent);margin-bottom:25px}
+.intro-screen p{font-size:.7em;line-height:2.4;margin-bottom:15px;text-align:left}
+.intro-screen .warning{color:var(--error)}
+.intro-screen .note{opacity:.6;font-size:.6em;margin-top:10px;text-align:left;line-height:2.2}
+.name-display{color:var(--accent);font-style:normal}
+#toggle3d{position:fixed;top:10px;right:10px;z-index:100;font-family:'Press Start 2P',monospace;font-size:.5em;padding:6px 10px;background:rgba(8,20,34,.7);backdrop-filter:blur(4px);color:var(--text);border:2px solid var(--border);cursor:pointer;opacity:.6;transition:all .3s}
+#toggle3d:hover{opacity:1;border-color:var(--accent)}
+#toggle3d.off{opacity:.4}
+
+/* === QUIZ STYLES === */
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.option-card{background:var(--panel);border:3px solid var(--border);padding:15px;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:12px;touch-action:manipulation;min-height:44px}
+.option-card:hover{border-color:var(--accent);transform:translateX(5px);background:rgba(255,122,26,.05)}
+.option-card.selected{border-color:var(--accent);background:rgba(255,122,26,.12);box-shadow:0 0 15px rgba(255,122,26,.2)}
+.option-card.correct{border-color:var(--success);background:rgba(74,222,128,.1);box-shadow:0 0 10px rgba(74,222,128,.2)}
+.option-card.incorrect{border-color:var(--error);background:rgba(239,68,68,.1);box-shadow:0 0 10px rgba(239,68,68,.2)}
+.option-label{font-size:.8em;color:var(--accent);font-weight:bold;min-width:28px}
+.option-text{font-size:.7em;line-height:2.2}
+.tf-options{display:flex;gap:20px;justify-content:center;margin-bottom:10px}
+.tf-card{flex:1;max-width:250px;text-align:center;padding:25px;cursor:pointer;background:var(--panel);border:3px solid var(--border);transition:all .3s;touch-action:manipulation;min-height:44px}
+.tf-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.tf-card.selected{border-color:var(--accent);background:rgba(255,122,26,.12);box-shadow:0 0 15px rgba(255,122,26,.2)}
+.tf-card.correct{border-color:var(--success);background:rgba(74,222,128,.1)}
+.tf-card.incorrect{border-color:var(--error);background:rgba(239,68,68,.1)}
+.tf-icon{font-size:2em;margin-bottom:8px}
+.tf-label{font-size:.7em;letter-spacing:2px}
+.answer-area{margin-bottom:10px}
+.answer-input{width:100%;font-family:'Press Start 2P',monospace;background:var(--code-bg);color:var(--code-text);border:3px solid var(--border);padding:12px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.answer-input:focus{border-color:var(--accent);box-shadow:0 0 10px rgba(255,122,26,.3)}
+.answer-input:read-only{opacity:.7;cursor:default}
+.fill-question{font-size:.75em;line-height:2.4;margin-bottom:15px;padding:10px;background:rgba(0,0,0,.2);border-left:3px solid var(--accent)}
+.confirm-btn{background:var(--accent);width:100%;margin-top:10px;margin-bottom:5px;font-size:.8em;padding:15px;letter-spacing:1px}
+.confirm-btn:hover{background:#ffa15c}
+.confirm-btn:disabled{opacity:.4;cursor:not-allowed}
+
+#profPanel{position:fixed;bottom:0;left:0;right:0;z-index:300;background:rgba(8,4,18,.97);backdrop-filter:blur(8px);border-top:3px solid #7c3aed;padding:8px 12px;display:none;flex-wrap:wrap;gap:5px;align-items:center}
+#profPanel.visible{display:flex}
+#profPanel .prof-label{font-family:'Press Start 2P',monospace;font-size:.5em;color:#a78bfa;white-space:nowrap;margin-right:4px}
+#profPanel .prof-q-btn{font-family:'Press Start 2P',monospace;font-size:.48em;padding:5px 8px;min-width:32px;background:rgba(31,20,45,.8);border:2px solid #4a3560;color:var(--text);cursor:pointer;touch-action:manipulation}
+#profPanel .prof-q-btn.active{background:#7c3aed;border-color:#a78bfa;color:#fff}
+#profPanel .prof-q-btn:hover{border-color:#a78bfa;background:rgba(124,58,237,.3)}
+#profPanel .prof-sep{width:2px;height:22px;background:#4a3560;margin:0 4px;flex-shrink:0}
+#profPanel .prof-q-btn.prof-br-a{border-color:#2563eb}
+#profPanel .prof-q-btn.prof-br-b{border-color:#0891b2}
+#profPanel .prof-q-btn.prof-br-c{border-color:#d97706}
+#profPanel .prof-q-btn.prof-br-d{border-color:#dc2626}
+#profPanel .prof-q-btn.prof-br-a.active{background:#1d4ed8;border-color:#60a5fa}
+#profPanel .prof-q-btn.prof-br-b.active{background:#0e7490;border-color:#22d3ee}
+#profPanel .prof-q-btn.prof-br-c.active{background:#b45309;border-color:#fbbf24}
+#profPanel .prof-q-btn.prof-br-d.active{background:#b91c1c;border-color:#f87171}
+#profPanel .prof-exit-btn{font-family:'Press Start 2P',monospace;font-size:.45em;padding:5px 12px;background:#7f1d1d;color:#fca5a5;border:2px solid #991b1b;cursor:pointer;margin-left:auto;touch-action:manipulation}
+#profPanel .prof-exit-btn:hover{background:#991b1b}
+
+/* === RESPONSIVE + SAFARI === */
+button{-webkit-tap-highlight-color:transparent}
+#schemaPanel{-webkit-overflow-scrolling:touch}
+#toggle3d{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));touch-action:manipulation;min-height:44px}
+#app .screen:not(.title-screen){background:rgba(8,20,34,.88);border:2px solid var(--border);border-radius:8px;padding:20px 24px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.title-screen{background:radial-gradient(ellipse at center,rgba(8,20,34,.75) 0%,rgba(8,20,34,.35) 60%,transparent 80%);padding-bottom:30px}
+#profPanel .prof-q-btn{color:var(--text)}
+.title-screen h1{text-shadow:0 0 20px rgba(255,122,26,.6),0 0 60px rgba(255,122,26,.25)}
+@media (max-width:900px){
+  #wrapper{flex-direction:column}
+  #schemaPanel{position:static;width:100%;max-height:50vh}
+  .title-screen h1{font-size:1.7em}
+  .room-name{font-size:.9em}
+  .narrative,.task-box p{font-size:.65em}
+  .branch-card{width:calc(50% - 10px)}
+  .top-bar{flex-wrap:wrap;gap:8px}
+}
+@media (max-width:600px){
+  body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  input[type="text"],textarea,.answer-input{font-size:16px}
+  .nav-row{flex-direction:column}
+  .branch-card{width:100%}
+  #three-canvas{touch-action:none}
+  .title-screen h1{font-size:1.1em}
+  .title-screen .subtitle{font-size:.65em}
+  .title-screen .swords{font-size:2em}
+  .room-name{font-size:.75em}
+  .victory-screen h1,.gameover-screen h1{font-size:1.1em}
+  .hearts{font-size:1.1em}
+  .progress,.schema-btn{font-size:.55em}
+  .tf-options{gap:10px}
+  .tf-card{padding:15px}
+  .code-box{font-size:12px;letter-spacing:1px;word-break:break-all}
+  #toggle3d{font-size:.42em;top:auto;bottom:max(10px,env(safe-area-inset-bottom))}
+  #app .screen:not(.title-screen){padding:14px 12px}
+}
+
+</style>
+</head>
+<body>
+<canvas id="three-canvas"></canvas>
+<button id="toggle3d" onclick="toggle3D()">3D: ON</button>
+<div id="wrapper">
+  <div id="app">Cargando...</div>
+  <div id="schemaPanel">
+    <h2>&#128190; ARCHIVO DE REFERENCIA</h2>
+    <pre id="schemaContent"></pre>
+    <button class="close-btn" onclick="toggleReference()">CERRAR REFERENCIA</button>
+  </div>
+</div>
+<div id="profPanel"></div>
+<script>
+// ============================================================
+// CODIGO FIJO - Quiz Escape Room
+// Copiar tal cual en cada escape room quiz generado
+// Solo cambiar lo marcado con {ADAPTAR}
+// ============================================================
+
+// === STATE ===
+var state = {
+  screen: 'title', name: '', hash: 0, lives: 3, step: 0, maxStep: 0,
+  branch1: null, branch2: null, solved: false, schemaOpen: false,
+  solvedQueries: {}, proof: [], startTime: 0, profMode: false,
+  selectedAnswer: null, seed: 0, bankMode: false
+};
+
+// === QUESTION BANK SYSTEM ===
+// El banco se declara en la seccion ADAPTAR como: var QUESTION_BANK = [...]
+// Cada pregunta tiene: { topic: 'nombre_tema', tier: 1|2|3, ... }
+// topic: nombre del tema (ej: 'Epidemiologia basica', 'Pruebas diagnosticas')
+// tier: 1 (facil), 2 (medio), 3 (dificil)
+// selectQuestions() selecciona 19 preguntas por dificultad progresiva, mezclando temas
+
+var shared1 = [], shared2 = [], branch1A = [], branch1B = [];
+var shared3 = [], branch2C = [], branch2D = [], shared4 = [];
+
+function _seedRandom(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function _makeSeed(name) {
+  var d = new Date();
+  var dateStr = d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  var str = name.trim().toLowerCase() + '|' + dateStr;
+  var h = 0;
+  for (var i = 0; i < str.length; i++) {
+    h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
+function _shuffleWithSeed(arr, rng) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function _pickByTier(bank, tier, n, rng) {
+  // Selecciona n preguntas del tier indicado, barajadas, mezclando temas
+  var pool = _shuffleWithSeed(bank.filter(function(q) { return q.tier === tier; }), rng);
+  return pool.slice(0, n);
+}
+
+function _removeUsed(bank, used) {
+  return bank.filter(function(q) {
+    return used.indexOf(q) === -1;
+  });
+}
+
+function selectQuestions(name) {
+  var seed = _makeSeed(name);
+  state.seed = seed;
+  var rng = _seedRandom(seed);
+
+  // Copia del banco para ir eliminando las ya usadas
+  var available = QUESTION_BANK.slice();
+
+  // Steps 0-2: 3 preguntas faciles (tier 1)
+  shared1 = _pickByTier(available, 1, 3, rng);
+  available = _removeUsed(available, shared1);
+
+  // Steps 3-5: 3 preguntas medias (tier 2)
+  shared2 = _pickByTier(available, 2, 3, rng);
+  available = _removeUsed(available, shared2);
+
+  // Steps 7-8 rama A: 2 preguntas medias (tier 2)
+  branch1A = _pickByTier(available, 2, 2, rng);
+  available = _removeUsed(available, branch1A);
+
+  // Steps 7-8 rama B: 2 preguntas medias (tier 2)
+  branch1B = _pickByTier(available, 2, 2, rng);
+  available = _removeUsed(available, branch1B);
+
+  // Steps 9-10: 2 preguntas dificiles (tier 3)
+  shared3 = _pickByTier(available, 3, 2, rng);
+  available = _removeUsed(available, shared3);
+
+  // Steps 12-13 rama C: 2 preguntas dificiles (tier 3)
+  branch2C = _pickByTier(available, 3, 2, rng);
+  available = _removeUsed(available, branch2C);
+
+  // Steps 12-13 rama D: 2 preguntas dificiles (tier 3)
+  branch2D = _pickByTier(available, 3, 2, rng);
+  available = _removeUsed(available, branch2D);
+
+  // Steps 14-16: 3 preguntas dificiles (tier 3)
+  shared4 = _pickByTier(available, 3, 3, rng);
+  _assignRooms();
+}
+
+// === ANTI-CHEAT ===
+// {ADAPTAR: cambiar los char codes del SALT para cada tema}
+const _SALT = [71,82,65,68,73,69,78,84,69,95,84,50,95,65,80,50,54].map(c=>String.fromCharCode(c)).join('');
+const _REQUIRED_PROOFS = 15;
+
+function _fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0);
+}
+function _proofHash(answer, step, prevHash) {
+  var input = _SALT + '|' + step + '|' + answer.trim().toLowerCase() + '|' + prevHash;
+  return _fnv1a(input).toString(36);
+}
+function _chainHash(proofArr) {
+  return _fnv1a(proofArr.join('+')+_SALT).toString(36);
+}
+function addProof(answer, step) {
+  var prev = state.proof.length > 0 ? state.proof[state.proof.length - 1] : '0';
+  var p = _proofHash(answer, step, prev);
+  if (!state.proof.some(function(x) { return x.startsWith(step + ':'); })) {
+    state.proof.push(step + ':' + p);
+  }
+}
+function validateProofChain() {
+  if (state.proof.length < _REQUIRED_PROOFS) return false;
+  var provenSteps = {};
+  state.proof.forEach(function(p) { provenSteps[parseInt(p.split(':')[0])] = true; });
+  var requiredSteps = [0,1,2,3,4,5,7,8,9,10,12,13,14,15,16];
+  return requiredSteps.every(function(s) { return provenSteps[s]; });
+}
+function getProofSignature() {
+  var chain = _chainHash(state.proof);
+  var nameH = _fnv1a(state.name + _SALT).toString(36);
+  var timeMin = Math.floor((Date.now() - state.startTime) / 60000);
+  return { chain: chain, nameH: nameH, timeMin: timeMin };
+}
+
+// === HELPERS ===
+function hashName(name) {
+  var h = 0;
+  var n = name.trim().toLowerCase();
+  for (var i = 0; i < n.length; i++) {
+    h = ((h << 5) - h + n.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h) % 4;
+}
+function livesHTML() {
+  var h = '';
+  for (var i = 0; i < 3; i++) {
+    h += '<span class="heart' + (i >= state.lives ? ' dead' : '') + '">&#9829;</span> ';
+  }
+  return h;
+}
+
+// === ANSWER VALIDATION ===
+function validateAnswer(ch, answer) {
+  if (ch.type === 'mc') return answer === ch.correctAnswer;
+  if (ch.type === 'tf') return answer === ch.correctAnswer;
+  // short y fill: normalizacion + comparacion case-insensitive + sin acentos
+  var norm = answer.trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return ch.acceptedAnswers.some(function(a) {
+    var na = a.trim().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return norm === na;
+  });
+}
+
+// === GAME FLOW ===
+function getCurrentStep() {
+  var s = state.step;
+  if (s <= 2) return { type:'challenge', data: shared1[s] };
+  if (s <= 5) return { type:'challenge', data: shared2[s - 3] };
+  if (s === 6) return { type:'branch', id: 1 };
+  if (s <= 8) return { type:'challenge', data: (state.branch1 === 'A' ? branch1A : branch1B)[s - 7] };
+  if (s <= 10) return { type:'challenge', data: shared3[s - 9] };
+  if (s === 11) return { type:'branch', id: 2 };
+  if (s <= 13) return { type:'challenge', data: (state.branch2 === 'C' ? branch2C : branch2D)[s - 12] };
+  if (s <= 16) return { type:'challenge', data: shared4[s - 14] };
+  return { type:'victory' };
+}
+function getChallengeNumber() {
+  var s = state.step;
+  if (s <= 5) return s + 1;
+  if (s <= 8) return s;
+  if (s <= 10) return s;
+  return s - 1;
+}
+function getFinalPhraseIndex() {
+  var branchCombo = (state.branch1 === 'A' ? 0 : 1) * 2 + (state.branch2 === 'C' ? 0 : 1);
+  return state.hash * 4 + branchCombo;
+}
+function getCompletionCode() {
+  // {ADAPTAR: cambiar 'QER' por el prefijo del tema}
+  if (!validateProofChain()) return 'INVALID-PROOF';
+  var sig = getProofSignature();
+  var prefix = state.name.replace(/\s+/g, '').substring(0, 3).toUpperCase();
+  var branches = state.branch1 + state.branch2;
+  var sigHash = _fnv1a(state.name + sig.chain + branches + _SALT + sig.timeMin);
+  var sigCode = (sigHash >>> 0).toString(36).toUpperCase().padStart(7, '0');
+  return 'GRD-' + prefix + '-' + branches + '-' + sig.chain.toUpperCase() + '-' + sigCode + '-' + sig.timeMin + 'm';
+}
+function isStepSolved(s) { return state.solvedQueries[s] !== undefined; }
+function canGoBack() {
+  if (state.step <= 0) return false;
+  var prev = state.step - 1;
+  while (prev >= 0) {
+    var s = getStepType(prev);
+    if (s === 'challenge') return true;
+    prev--;
+  }
+  return false;
+}
+function getStepType(s) {
+  if (s === 6 || s === 11) return 'branch';
+  if (s >= 17) return 'victory';
+  return 'challenge';
+}
+function findPrevChallenge() {
+  var s = state.step - 1;
+  while (s >= 0) {
+    if (getStepType(s) === 'challenge') return s;
+    s--;
+  }
+  return -1;
+}
+function findNextChallenge() {
+  var s = state.step + 1;
+  while (s <= 17) {
+    if (getStepType(s) !== 'branch') return s;
+    s++;
+  }
+  return state.step + 1;
+}
+
+// === RENDER ===
+function render() {
+  updateThreeScene();
+  var app = document.getElementById('app');
+  if (state.screen === 'title') { renderTitle(app); renderProfPanel(); return; }
+  if (state.screen === 'intro') { renderIntro(app); renderProfPanel(); return; }
+  if (state.screen === 'gameover') { renderGameOver(app); renderProfPanel(); return; }
+  var step = getCurrentStep();
+  if (step.type === 'challenge') renderChallenge(app, step.data);
+  else if (step.type === 'branch') renderBranch(app, step.id);
+  else if (step.type === 'victory') renderVictory(app);
+  renderProfPanel();
+}
+
+// renderChallenge - QUIZ VERSION (FIJO, no adaptar)
+function renderChallenge(app, ch) {
+  var num = getChallengeNumber();
+  var viewing = !state.profMode && state.step < state.maxStep && isStepSolved(state.step);
+  var previousAnswer = state.solvedQueries[state.step] || '';
+  var prevStep = findPrevChallenge();
+  var canBack = prevStep >= 0;
+  var canForward = state.step < state.maxStep;
+
+  var answerHTML = '';
+  if (ch.type === 'mc') {
+    answerHTML = '<div class="quiz-options" id="quizOptions">';
+    var letters = ['A','B','C','D'];
+    for (var i = 0; i < ch.options.length; i++) {
+      var letter = letters[i];
+      var selectedCls = '';
+      if (viewing && previousAnswer === letter) selectedCls = ' selected correct';
+      else if (state.profMode) {
+        if (letter === ch.correctAnswer) selectedCls = ' selected correct';
+      }
+      answerHTML += '<div class="option-card' + selectedCls + '" data-letter="' + letter + '"' +
+        (viewing ? '' : ' onclick="selectOption(\'' + letter + '\')"') + '>' +
+        '<span class="option-label">' + letter + ')</span>' +
+        '<span class="option-text">' + ch.options[i].replace(/^[A-D]\)\s*/, '') + '</span></div>';
+    }
+    answerHTML += '</div>';
+  } else if (ch.type === 'tf') {
+    answerHTML = '<div class="tf-options" id="quizOptions">';
+    var tfOpts = [{letter:'V', label:'VERDADERO', icon:'&#10003;'}, {letter:'F', label:'FALSO', icon:'&#10007;'}];
+    for (var t = 0; t < tfOpts.length; t++) {
+      var opt = tfOpts[t];
+      var selCls = '';
+      if (viewing && previousAnswer === opt.letter) selCls = ' selected correct';
+      else if (state.profMode && opt.letter === ch.correctAnswer) selCls = ' selected correct';
+      answerHTML += '<div class="tf-card' + selCls + '" data-letter="' + opt.letter + '"' +
+        (viewing ? '' : ' onclick="selectOption(\'' + opt.letter + '\')"') + '>' +
+        '<div class="tf-icon">' + opt.icon + '</div>' +
+        '<div class="tf-label">' + opt.label + '</div></div>';
+    }
+    answerHTML += '</div>';
+  } else if (ch.type === 'short') {
+    var prefill = viewing ? previousAnswer : (state.profMode ? ch.correctAnswer : '');
+    answerHTML = '<div class="answer-area">' +
+      '<input type="text" class="answer-input" id="answerInput" placeholder="Escribe tu respuesta..." ' +
+      'value="' + prefill.replace(/"/g, '&quot;') + '" ' +
+      'autocomplete="off" spellcheck="false" ' +
+      (viewing ? 'readonly' : '') + '></div>';
+  } else if (ch.type === 'fill') {
+    var prefillF = viewing ? previousAnswer : (state.profMode ? ch.correctAnswer : '');
+    answerHTML = '<div class="answer-area">' +
+      '<p class="fill-question">' + ch.question + '</p>' +
+      '<input type="text" class="answer-input" id="answerInput" placeholder="Completa el hueco..." ' +
+      'value="' + prefillF.replace(/"/g, '&quot;') + '" ' +
+      'autocomplete="off" spellcheck="false" ' +
+      (viewing ? 'readonly' : '') + '></div>';
+  }
+
+  var questionText = ch.type === 'fill' ? '' : '<p class="question-text">' + ch.question + '</p>';
+
+  app.innerHTML =
+    '<div class="screen">' +
+      '<div class="top-bar">' +
+        '<div class="hearts" id="livesDisplay">' + livesHTML() + '</div>' +
+        '<div class="progress">PRUEBA ' + num + ' / 15</div>' +
+        '<button class="schema-btn' + (state.schemaOpen ? ' active' : '') + '" onclick="toggleReference()">&#128218; REFERENCIA</button>' +
+      '</div>' +
+      '<div class="room-name">' + ch.room + (viewing ? '<span class="solved-badge">&#10004; RESUELTA</span>' : '') + '</div>' +
+      '<p class="narrative">' + ch.narrative + '</p>' +
+      '<div class="task-box">' +
+        '<h3>&#128203; ' + ch.title + '</h3>' +
+        questionText +
+      '</div>' +
+      '<p class="hint">&#128161; ' + ch.hint + '</p>' +
+      answerHTML +
+      ((!viewing && !state.solved) ?
+        '<button class="confirm-btn" id="confirmBtn" onclick="submitAnswer()">&#9876; CONFIRMAR RESPUESTA</button>' : '') +
+      '<div id="feedback">' + (viewing ? '<div class="feedback ok">&#10004; Ya resolviste esta prueba.</div>' : '') + '</div>' +
+      '<div class="nav-row">' +
+        (canBack ? '<button class="prev-btn" onclick="goToStep(' + prevStep + ')">&#8592; ANTERIOR</button>' : '') +
+        ((state.solved || viewing) && canForward ? '<button class="next-btn" onclick="goForward()">SIGUIENTE &#8594;</button>' : '') +
+        (state.solved && !canForward ? '<button class="next-btn" id="nextBtn" onclick="nextStep()">AVANZAR &#8594;</button>' : '') +
+      '</div>' +
+    '</div>';
+
+  state.selectedAnswer = null;
+
+  // Keyboard handler para inputs
+  if (!viewing && !state.solved) {
+    var input = document.getElementById('answerInput');
+    if (input) {
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); submitAnswer(); }
+      });
+      if (!state.profMode) input.focus();
+    }
+  }
+}
+
+// === SELECT OPTION (mc/tf) ===
+function selectOption(letter) {
+  if (state.solved) return;
+  state.selectedAnswer = letter;
+  var cards = document.querySelectorAll('.option-card, .tf-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].classList.remove('selected');
+    if (cards[i].getAttribute('data-letter') === letter) {
+      cards[i].classList.add('selected');
+    }
+  }
+}
+
+// === SUBMIT ANSWER ===
+function submitAnswer() {
+  if (state.solved) return;
+  var step = getCurrentStep();
+  var ch = step.data;
+  var answer;
+
+  if (ch.type === 'mc' || ch.type === 'tf') {
+    answer = state.selectedAnswer;
+    if (!answer) return; // nada seleccionado
+  } else {
+    var input = document.getElementById('answerInput');
+    answer = input ? input.value.trim() : '';
+    if (!answer) return;
+  }
+
+  var feedback = document.getElementById('feedback');
+  var correct = validateAnswer(ch, answer);
+
+  if (correct) {
+    state.solved = true;
+    var answerStr = (ch.type === 'mc' || ch.type === 'tf') ? answer : answer;
+    state.solvedQueries[state.step] = answerStr;
+    addProof(answerStr, state.step);
+    if (state.step >= state.maxStep) state.maxStep = state.step + 1;
+
+    // Mostrar feedback correcto
+    var fbText = ch.feedback && ch.feedback.correct ? ch.feedback.correct : '';
+    feedback.innerHTML = '<div class="feedback ok">&#10004; &#161;Correcto! ' + fbText + '</div>';
+
+    // Deshabilitar boton confirmar
+    var btn = document.getElementById('confirmBtn');
+    if (btn) btn.disabled = true;
+
+    // Marcar opcion correcta visualmente
+    if (ch.type === 'mc' || ch.type === 'tf') {
+      var cards = document.querySelectorAll('.option-card, .tf-card');
+      for (var i = 0; i < cards.length; i++) {
+        var l = cards[i].getAttribute('data-letter');
+        if (l === ch.correctAnswer) cards[i].classList.add('correct');
+        else if (l === answer && l !== ch.correctAnswer) cards[i].classList.add('incorrect');
+        // Deshabilitar clicks
+        cards[i].onclick = null;
+        cards[i].style.cursor = 'default';
+      }
+    } else {
+      var inp = document.getElementById('answerInput');
+      if (inp) inp.readOnly = true;
+    }
+
+    // Mostrar boton avanzar
+    var navRow = document.querySelector('.nav-row');
+    if (navRow) {
+      var prevStep = findPrevChallenge();
+      navRow.innerHTML =
+        (prevStep >= 0 ? '<button class="prev-btn" onclick="goToStep(' + prevStep + ')">&#8592; ANTERIOR</button>' : '') +
+        '<button class="next-btn" onclick="nextStep()">AVANZAR &#8594;</button>';
+    }
+  } else {
+    // Respuesta incorrecta
+    var fbWrong = ch.feedback && ch.feedback.incorrect ? ch.feedback.incorrect : '';
+    if (state.profMode) {
+      feedback.innerHTML = '<div class="feedback fail">&#10006; Incorrecto. ' + fbWrong +
+        ' <span style="opacity:.6;font-size:.9em">(modo profesor: sin penalizaci\u00f3n)</span></div>';
+    } else {
+      state.lives--;
+      feedback.innerHTML = '<div class="feedback fail">&#10006; Incorrecto. ' + fbWrong +
+        ' (Vidas restantes: ' + state.lives + ')</div>';
+      updateLivesDisplay();
+      if (state.lives <= 0) {
+        var btn2 = document.getElementById('confirmBtn');
+        if (btn2) btn2.disabled = true;
+        setTimeout(function() { state.screen = 'gameover'; render(); }, 2000);
+      }
+    }
+
+    // Para mc/tf: marcar la incorrecta en rojo (pero no revelar la correcta)
+    if (ch.type === 'mc' || ch.type === 'tf') {
+      var cards2 = document.querySelectorAll('.option-card, .tf-card');
+      for (var j = 0; j < cards2.length; j++) {
+        if (cards2[j].getAttribute('data-letter') === answer) {
+          cards2[j].classList.add('incorrect');
+        }
+        cards2[j].classList.remove('selected');
+      }
+      state.selectedAnswer = null;
+    }
+  }
+}
+
+function updateLivesDisplay() {
+  var el = document.getElementById('livesDisplay');
+  if (el) el.innerHTML = livesHTML();
+}
+
+// === TOGGLE REFERENCE ===
+function toggleReference() {
+  state.schemaOpen = !state.schemaOpen;
+  var panel = document.getElementById('schemaPanel');
+  var content = document.getElementById('schemaContent');
+  if (state.schemaOpen) {
+    content.textContent = REFERENCE_TEXT;
+    panel.classList.add('visible');
+  } else {
+    panel.classList.remove('visible');
+  }
+  var btns = document.querySelectorAll('.schema-btn');
+  for (var i = 0; i < btns.length; i++) {
+    if (state.schemaOpen) btns[i].classList.add('active');
+    else btns[i].classList.remove('active');
+  }
+}
+
+// === GAME ACTIONS ===
+function transitionTo(fn) {
+  var app = document.getElementById('app');
+  var screen = app.querySelector('.screen');
+  if (screen) {
+    screen.classList.add('screen-exit');
+    setTimeout(function() { fn(); window.scrollTo(0, 0); }, 280);
+  } else { fn(); window.scrollTo(0, 0); }
+}
+function startGame() {
+  var input = document.getElementById('nameInput');
+  var name = input ? input.value.trim() : '';
+  if (name.length < 2) {
+    input.style.borderColor = 'var(--error)';
+    input.placeholder = 'Escribe al menos 2 caracteres...';
+    return;
+  }
+  state.name = name;
+  state.hash = hashName(name);
+  transitionTo(function() { state.screen = 'intro'; render(); });
+}
+function startAdventure() {
+  transitionTo(function() {
+    state.screen = 'game'; state.step = 0; state.maxStep = 0;
+    state.lives = 3; state.branch1 = null; state.branch2 = null;
+    state.solved = false; state.solvedQueries = {}; state.proof = [];
+    state.startTime = Date.now(); state.selectedAnswer = null;
+    selectQuestions(state.name);
+    render();
+  });
+}
+function chooseBranch(branchId, choice) {
+  transitionTo(function() {
+    if (branchId === 1) state.branch1 = choice;
+    else state.branch2 = choice;
+    state.step++;
+    if (state.step > state.maxStep) state.maxStep = state.step;
+    render();
+  });
+}
+function nextStep() {
+  transitionTo(function() {
+    state.step++;
+    if (state.step > state.maxStep) state.maxStep = state.step;
+    state.solved = false;
+    state.selectedAnswer = null;
+    render();
+  });
+}
+function goToStep(s) {
+  transitionTo(function() {
+    state.step = s;
+    state.solved = isStepSolved(s);
+    state.selectedAnswer = null;
+    render();
+  });
+}
+function goForward() {
+  var next = state.step + 1;
+  while (next <= state.maxStep && getStepType(next) === 'branch') next++;
+  if (next <= state.maxStep) goToStep(next);
+}
+function restartGame() {
+  state = {
+    screen: 'title', name: '', hash: 0, lives: 3, step: 0, maxStep: 0,
+    branch1: null, branch2: null, solved: false, schemaOpen: false,
+    solvedQueries: {}, proof: [], startTime: 0, profMode: false,
+    selectedAnswer: null, seed: 0, bankMode: false
+  };
+  document.getElementById('schemaPanel').classList.remove('visible');
+  document.body.style.paddingBottom = '';
+  render();
+}
+
+// === INIT ===
+document.addEventListener('DOMContentLoaded', function() {
+  try { initThreeJS(); } catch(e) { console.warn('Three.js init failed:', e); }
+  render();
+});
+
+// === THREE.JS ENGINE ===
+var tjs = null;
+function initThreeJS() {
+  if (typeof THREE === 'undefined') return;
+  var canvas = document.getElementById('three-canvas');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  var scene = new THREE.Scene();
+  // {ADAPTAR: cambiar color fog al --bg del tema}
+  scene.fog = new THREE.FogExp2(0x0b1724, 0.035);
+  var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 2, 8); camera.lookAt(0, 1, 0);
+  tjs = { renderer: renderer, scene: scene, camera: camera, canvas: canvas, clock: new THREE.Clock(), currentScene: null, sceneObjects: [], particles: null, animCallbacks: [], frameCount: 0 };
+  window.addEventListener('resize', function() {
+    if (!tjs) return;
+    tjs.camera.aspect = window.innerWidth / window.innerHeight;
+    tjs.camera.updateProjectionMatrix();
+    tjs.renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  buildTitleScene();
+  animateThreeJS();
+}
+function clearScene() {
+  if (!tjs) return;
+  tjs.sceneObjects.forEach(function(obj) {
+    tjs.scene.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      if (Array.isArray(obj.material)) obj.material.forEach(function(m) { m.dispose(); });
+      else obj.material.dispose();
+    }
+    if (obj.children) obj.children.forEach(function(child) { if (child.geometry) child.geometry.dispose(); if (child.material) child.material.dispose(); });
+  });
+  tjs.sceneObjects = []; tjs.animCallbacks = [];
+}
+
+// === THREE.JS HELPERS ===
+function addDust(count, color, spread, height, opacity) {
+  var geo = new THREE.BufferGeometry();
+  var pos = new Float32Array(count * 3);
+  for (var i = 0; i < count; i++) { pos[i*3]=(Math.random()-0.5)*spread; pos[i*3+1]=Math.random()*height; pos[i*3+2]=(Math.random()-0.5)*spread; }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var mat = new THREE.PointsMaterial({ color: color, size: 0.04, transparent: true, opacity: opacity||0.4, sizeAttenuation: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  var pts = new THREE.Points(geo, mat);
+  tjs.scene.add(pts); tjs.sceneObjects.push(pts); return pts;
+}
+function addGround(color) {
+  var g = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: color, roughness: 0.95, metalness: 0.05 }));
+  g.rotation.x = -Math.PI / 2; g.receiveShadow = true;
+  tjs.scene.add(g); tjs.sceneObjects.push(g); return g;
+}
+function addObj(geo, mat, pos, rot) {
+  var m = new THREE.Mesh(geo, mat);
+  if (pos) m.position.set(pos[0], pos[1], pos[2]);
+  if (rot) { m.rotation.x = rot[0]||0; m.rotation.y = rot[1]||0; m.rotation.z = rot[2]||0; }
+  m.castShadow = true; m.receiveShadow = true;
+  tjs.scene.add(m); tjs.sceneObjects.push(m); return m;
+}
+function addLight(type, color, intensity, pos, dist) {
+  var l;
+  if (type === 'point') l = new THREE.PointLight(color, intensity, dist||10);
+  else if (type === 'ambient') l = new THREE.AmbientLight(color, intensity);
+  else if (type === 'spot') { l = new THREE.SpotLight(color, intensity); l.angle = 0.6; l.penumbra = 0.5; }
+  if (pos) l.position.set(pos[0], pos[1], pos[2]);
+  tjs.scene.add(l); tjs.sceneObjects.push(l); return l;
+}
+function animDust(pts, count, elapsed, speed) {
+  var p = pts.geometry.attributes.position.array;
+  for (var i = 0; i < count; i++) {
+    p[i*3+1] += Math.sin(elapsed + i) * (speed||0.001);
+    p[i*3] += Math.cos(elapsed*0.5 + i*0.1) * ((speed*0.5)||0.0005);
+    if (p[i*3+1] > 6) p[i*3+1] = 0; if (p[i*3+1] < 0) p[i*3+1] = 6;
+  }
+  pts.geometry.attributes.position.needsUpdate = true;
+}
+
+// === ANIMATE + TOGGLE ===
+var threeEnabled = true, fpsHistory = [], lastFpsTime = 0;
+function animateThreeJS() {
+  if (!tjs) return;
+  requestAnimationFrame(animateThreeJS);
+  if (!threeEnabled) return;
+  var now = performance.now();
+  var elapsed = tjs.clock.getElapsedTime();
+  tjs.frameCount++;
+  if (tjs.frameCount % 60 === 0) {
+    var fps = 1000 / ((now - lastFpsTime) / 60);
+    fpsHistory.push(fps); if (fpsHistory.length > 5) fpsHistory.shift();
+    var avgFps = fpsHistory.reduce(function(a,b) { return a+b; }, 0) / fpsHistory.length;
+    if (avgFps < 25 && tjs.renderer.getPixelRatio() > 1) tjs.renderer.setPixelRatio(1);
+    lastFpsTime = now;
+  }
+  if (lastFpsTime === 0) lastFpsTime = now;
+  tjs.animCallbacks.forEach(function(cb) { cb(elapsed); });
+  tjs.renderer.render(tjs.scene, tjs.camera);
+}
+function toggle3D() {
+  threeEnabled = !threeEnabled;
+  var btn = document.getElementById('toggle3d');
+  var canvas = document.getElementById('three-canvas');
+  if (threeEnabled) {
+    btn.textContent = '3D: ON'; btn.classList.remove('off'); canvas.style.display = 'block';
+    if (tjs) { tjs.clock = new THREE.Clock(); tjs.currentScene = null; updateThreeScene(); }
+  } else {
+    btn.textContent = '3D: OFF'; btn.classList.add('off'); canvas.style.display = 'none';
+  }
+}
+
+// === MODO BANCO (profesor: ver todas las preguntas del banco) ===
+var _bankAll = [];
+var _bankIdx = 0;
+var _bankTopics = [];      // nombres de temas unicos, ordenados
+var _bankByTopic = {};     // { topic: [questions...] }
+
+function _buildBankIndex() {
+  // Extrae temas unicos del QUESTION_BANK y agrupa preguntas
+  _bankTopics = [];
+  _bankByTopic = {};
+  _bankAll = QUESTION_BANK.slice();
+  for (var i = 0; i < _bankAll.length; i++) {
+    var t = _bankAll[i].topic || 'Sin tema';
+    if (!_bankByTopic[t]) {
+      _bankByTopic[t] = [];
+      _bankTopics.push(t);
+    }
+    _bankByTopic[t].push(i); // indice en _bankAll
+  }
+}
+
+function toggleBankMode() {
+  state.bankMode = !state.bankMode;
+  if (state.bankMode) {
+    _buildBankIndex();
+    _bankIdx = 0;
+    renderBankView();
+  } else {
+    render();
+  }
+  renderProfPanel();
+}
+
+function profBankJump(idx) {
+  _bankIdx = idx;
+  renderBankView();
+  renderProfPanel();
+}
+
+function _bankQuestionInfo(idx) {
+  var ch = _bankAll[idx];
+  var topic = ch ? (ch.topic || 'Sin tema') : '';
+  var indices = _bankByTopic[topic] || [];
+  var numInTopic = indices.indexOf(idx) + 1;
+  return { topic: topic, numInTopic: numInTopic, totalInTopic: indices.length };
+}
+
+function renderBankView() {
+  var app = document.getElementById('app');
+  if (!_bankAll.length) return;
+  var ch = _bankAll[_bankIdx];
+  var info = _bankQuestionInfo(_bankIdx);
+  var tierLabels = {1: 'FACIL', 2: 'MEDIO', 3: 'DIFICIL'};
+
+  var answerHTML = '';
+  if (ch.type === 'mc') {
+    answerHTML = '<div class="quiz-options">';
+    var letters = ['A','B','C','D'];
+    for (var i = 0; i < ch.options.length; i++) {
+      var letter = letters[i];
+      var cls = letter === ch.correctAnswer ? ' correct' : '';
+      answerHTML += '<div class="option-card' + cls + '" style="cursor:default">' +
+        '<span class="option-label">' + letter + ')</span>' +
+        '<span class="option-text">' + ch.options[i].replace(/^[A-D]\)\s*/, '') + '</span></div>';
+    }
+    answerHTML += '</div>';
+  } else if (ch.type === 'tf') {
+    answerHTML = '<div class="tf-options">';
+    var tfPairs = [['V','VERDADERO'],['F','FALSO']];
+    for (var t = 0; t < 2; t++) {
+      var cls2 = tfPairs[t][0] === ch.correctAnswer ? ' correct' : '';
+      answerHTML += '<div class="tf-card' + cls2 + '" style="cursor:default"><div class="tf-label">' + tfPairs[t][1] + '</div></div>';
+    }
+    answerHTML += '</div>';
+  } else {
+    answerHTML = '<div class="feedback ok" style="margin-top:10px">Respuesta: <strong>' + ch.correctAnswer + '</strong></div>';
+    if (ch.acceptedAnswers) {
+      answerHTML += '<div style="font-size:.55em;opacity:.5;margin-top:5px">Acepta: ' + ch.acceptedAnswers.join(', ') + '</div>';
+    }
+  }
+
+  var questionText = ch.type === 'fill'
+    ? '<p class="fill-question">' + ch.question + '</p>'
+    : '<p class="question-text">' + ch.question + '</p>';
+
+  app.innerHTML = '<div class="screen">' +
+    '<div class="top-bar">' +
+      '<div style="font-size:.6em;color:var(--accent);letter-spacing:1px">' + info.topic + ' [' + (tierLabels[ch.tier] || 'T'+ch.tier) + '] #' + info.numInTopic + '/' + info.totalInTopic + '</div>' +
+      '<div class="progress">PREGUNTA ' + (_bankIdx + 1) + ' / ' + _bankAll.length + '</div>' +
+    '</div>' +
+    '<div class="room-name">' + ch.room + '</div>' +
+    '<p class="narrative">' + ch.narrative + '</p>' +
+    '<div class="task-box">' +
+      '<h3>&#128203; ' + ch.title + '</h3>' +
+      questionText +
+    '</div>' +
+    '<p class="hint">&#128161; ' + ch.hint + '</p>' +
+    answerHTML +
+    '<div class="feedback ok" style="margin-top:10px">' + (ch.feedback && ch.feedback.correct ? ch.feedback.correct : '') + '</div>' +
+    '<div class="nav-row">' +
+      (_bankIdx > 0 ? '<button class="prev-btn" onclick="profBankJump(' + (_bankIdx - 1) + ')">&#8592; ANTERIOR</button>' : '') +
+      (_bankIdx < _bankAll.length - 1 ? '<button class="next-btn" onclick="profBankJump(' + (_bankIdx + 1) + ')">SIGUIENTE &#8594;</button>' : '') +
+    '</div>' +
+  '</div>';
+}
+
+// === MODO PROFESOR (oculto) ===
+// PROF_ANSWERS es ahora DINAMICO: se lee del challenge activo
+// Ya no se necesita un objeto estatico con 19 entries
+function _profGetAnswer(step) {
+  // Obtener la respuesta correcta del challenge en el step dado
+  var s = step;
+  var ch;
+  if (s <= 2) ch = shared1[s];
+  else if (s <= 5) ch = shared2[s - 3];
+  else if (s <= 8) ch = (state.branch1 === 'A' ? branch1A : branch1B)[s - 7];
+  else if (s <= 10) ch = shared3[s - 9];
+  else if (s <= 13) ch = (state.branch2 === 'C' ? branch2C : branch2D)[s - 12];
+  else if (s <= 16) ch = shared4[s - 14];
+  return ch ? ch.correctAnswer : '';
+}
+
+function toggleProfMode() {
+  state.profMode = !state.profMode;
+  if (state.profMode) {
+    state.maxStep = 17;
+    state.lives = 99;
+    if (!state.branch1) state.branch1 = 'A';
+    if (!state.branch2) state.branch2 = 'C';
+    if (state.screen !== 'game') {
+      state.screen = 'game';
+      state.step = 0;
+      state.solved = false;
+      state.solvedQueries = {};
+      state.proof = [];
+      state.startTime = Date.now();
+      if (!state.name) state.name = 'Profesor';
+      selectQuestions(state.name);
+    }
+  }
+  render();
+}
+
+function profJumpToStep(step) {
+  if (step >= 7 && !state.branch1) state.branch1 = 'A';
+  if (step >= 12 && !state.branch2) state.branch2 = 'C';
+  state.maxStep = Math.max(state.maxStep, step + 1);
+  transitionTo(function() {
+    state.step = step;
+    state.solved = isStepSolved(step);
+    state.selectedAnswer = null;
+    render();
+  });
+}
+
+function profJumpBranch(branchId, choice, step) {
+  if (branchId === 1) state.branch1 = choice;
+  else state.branch2 = choice;
+  if (step >= 12 && !state.branch2) state.branch2 = 'C';
+  state.maxStep = Math.max(state.maxStep, step + 1);
+  transitionTo(function() {
+    state.step = step;
+    state.solved = isStepSolved(step);
+    state.selectedAnswer = null;
+    render();
+  });
+}
+
+// Panel profesor con ramas inline + modo banco
+function renderProfPanel() {
+  var panel = document.getElementById('profPanel');
+  if (!panel) return;
+  if (!state.profMode) { panel.classList.remove('visible'); document.body.style.paddingBottom = ''; return; }
+  panel.classList.add('visible');
+  document.body.style.paddingBottom = '68px';
+
+  // MODO BANCO: panel con pestanas dinamicas por tema
+  if (state.bankMode) {
+    var bbtns = '';
+    var curTopic = _bankAll[_bankIdx] ? (_bankAll[_bankIdx].topic || '') : '';
+    // Pestanas de tema
+    for (var p = 0; p < _bankTopics.length; p++) {
+      var tName = _bankTopics[p];
+      var firstIdx = _bankByTopic[tName][0];
+      var isActive = (curTopic === tName);
+      var acls = isActive ? ' active' : '';
+      bbtns += '<button class="prof-q-btn' + acls + '" onclick="profBankJump(' + firstIdx + ')" style="font-size:.38em;padding:3px 5px">' + tName.substring(0, 12) + '</button>';
+    }
+    // Botones numerados dentro del tema activo
+    var topicIndices = _bankByTopic[curTopic] || [];
+    if (topicIndices.length > 0) {
+      bbtns += '<div class="prof-sep"></div>';
+      for (var qi = 0; qi < topicIndices.length; qi++) {
+        var qIdx = topicIndices[qi];
+        var qAct = (_bankIdx === qIdx) ? ' active' : '';
+        bbtns += '<button class="prof-q-btn' + qAct + '" onclick="profBankJump(' + qIdx + ')">' + (qi + 1) + '</button>';
+      }
+    }
+    panel.innerHTML = '<span class="prof-label">&#128218; BANCO (' + _bankAll.length + ')</span>' + bbtns +
+      '<button class="prof-exit-btn" onclick="toggleBankMode()">&#10005; CERRAR BANCO</button>';
+    return;
+  }
+
+  // MODO NORMAL: panel P1-P15 con ramas
+  var s = state.step;
+  var btns = '';
+  for (var i = 0; i <= 5; i++) {
+    var active = s === i ? ' active' : '';
+    btns += '<button class="prof-q-btn' + active + '" onclick="profJumpToStep(' + i + ')">P' + (i+1) + '</button>';
+  }
+  btns += '<div class="prof-sep"></div>';
+  [7, 8].forEach(function(step) {
+    var q2 = step;
+    ['A','B'].forEach(function(br) {
+      var active2 = (s === step && state.branch1 === br) ? ' active' : '';
+      var cls = br === 'A' ? ' prof-br-a' : ' prof-br-b';
+      btns += '<button class="prof-q-btn' + cls + active2 + '" onclick="profJumpBranch(1,\'' + br + '\',' + step + ')">P' + q2 + br + '</button>';
+    });
+  });
+  btns += '<div class="prof-sep"></div>';
+  for (var i2 = 9; i2 <= 10; i2++) {
+    var active3 = s === i2 ? ' active' : '';
+    btns += '<button class="prof-q-btn' + active3 + '" onclick="profJumpToStep(' + i2 + ')">P' + i2 + '</button>';
+  }
+  btns += '<div class="prof-sep"></div>';
+  [12, 13].forEach(function(step) {
+    var q3 = step - 1;
+    ['C','D'].forEach(function(br) {
+      var active4 = (s === step && state.branch2 === br) ? ' active' : '';
+      var cls2 = br === 'C' ? ' prof-br-c' : ' prof-br-d';
+      btns += '<button class="prof-q-btn' + cls2 + active4 + '" onclick="profJumpBranch(2,\'' + br + '\',' + step + ')">P' + q3 + br + '</button>';
+    });
+  });
+  btns += '<div class="prof-sep"></div>';
+  for (var step3 = 14; step3 <= 16; step3++) {
+    var q4 = step3 - 1;
+    var active5 = s === step3 ? ' active' : '';
+    btns += '<button class="prof-q-btn' + active5 + '" onclick="profJumpToStep(' + step3 + ')">P' + q4 + '</button>';
+  }
+  var seedInfo = state.seed ? ' <span style="font-size:.4em;opacity:.5;margin-left:8px">SEED:' + state.seed + '</span>' : '';
+  panel.innerHTML = '<span class="prof-label">&#128218; PROF' + seedInfo + '</span>' + btns +
+    '<button class="prof-q-btn" onclick="toggleBankMode()" style="margin-left:8px;background:#7c3aed;border-color:#a78bfa;color:#fff;font-size:.4em">BANCO</button>' +
+    '<button class="prof-exit-btn" onclick="toggleProfMode()">&#10005; SALIR</button>';
+}
+
+// Activacion oculta: escribir "PROFE" en pantalla de titulo
+var _pb = '';
+document.addEventListener('keydown', function(e) {
+  if (state.screen !== 'title') { _pb = ''; return; }
+  _pb += e.key.toUpperCase();
+  if (_pb.length > 5) _pb = _pb.slice(-5);
+  if (_pb === 'PROFE') { _pb = ''; toggleProfMode(); }
+});
+
+
+// === REFERENCE_TEXT (orientación, sin respuestas directas) ===
+var REFERENCE_TEXT = [
+  "===================================",
+  "  CUADERNO DE RUTA · TEMA 2",
+  "===================================",
+  "",
+  "2.1 EL PERCEPTRÓN",
+  "  - Tres círculos, uno dentro de otro: la IA es el",
+  "    paraguas; dentro, lo que aprende de ejemplos; dentro,",
+  "    lo que aprende representaciones en muchas capas.",
+  "  - Programación clásica: reglas + datos → respuestas.",
+  "    Aprendizaje: datos + respuestas → reglas.",
+  "  - Neurona: suma ponderada de las entradas, más un",
+  "    desplazamiento, pasada por una activación.",
+  "  - Con escalón: si la suma supera el umbral sale 1;",
+  "    si no, sale 0.",
+  "  - Activaciones: una aplasta a (0, 1), otra a (−1, 1),",
+  "    otra deja pasar solo los positivos y otra reparte",
+  "    probabilidades que suman 1.",
+  "  - Pérdidas: cuadrática y absoluta para regresión;",
+  "    entropías cruzadas para clasificación. Cada salida",
+  "    tiene su pérdida compañera.",
+  "  - Historia: primera neurona entrenable (1958), el",
+  "    límite del XOR (1969), retropropagación (1986).",
+  "",
+  "2.2 PERCEPTRÓN MULTICAPA",
+  "  - Biología → modelo: lo que recibe, lo que integra,",
+  "    lo que transmite y la fuerza de cada conexión.",
+  "  - Según el flujo: hacia delante, o con realimentación.",
+  "  - Ciclo: entrada → salida → comparar con lo deseado",
+  "    → corregir pesos.",
+  "  - Regla delta: el cambio de un peso es proporcional",
+  "    a la tasa, al error y a la entrada.",
+  "  - Una sola neurona solo separa con una recta.",
+  "  - Capas ocultas + activaciones no lineales rompen",
+  "    ese límite; el error se reparte hacia atrás.",
+  "",
+  "2.3 ENTRENAMIENTO",
+  "  - La pérdida es un paisaje: pesos = coordenadas,",
+  "    altura = error. Entrenar es bajar al valle.",
+  "  - El gradiente señala hacia dónde se sube más;",
+  "    el paso se da en sentido contrario.",
+  "  - Tamaño del paso: demasiado pequeño, no llegas;",
+  "    demasiado grande, rebotas o te despeñas.",
+  "  - Lote completo, un ejemplo o un puñado por paso.",
+  "    Iteración = un paso; época = una pasada por todo.",
+  "  - Mejoras: inercia, un paso distinto por peso y la",
+  "    combinación de ambas ideas.",
+  "  - Programar el paso: empezar grande y acabar fino.",
+  "",
+  "2.4 SOBREAJUSTE Y REGULARIZACIÓN",
+  "  - Memorizar no es generalizar: lo que importa es el",
+  "    error con datos nuevos.",
+  "  - Demasiado rígido → sesgo; demasiado flexible →",
+  "    varianza.",
+  "  - Tres conjuntos: aprender, afinar y juzgar (este",
+  "    último, una sola vez al final).",
+  "  - Herramientas: apagar neuronas al azar, castigar",
+  "    pesos grandes, parar a tiempo, aumentar datos,",
+  "    normalizar capas.",
+  "  - Diagnóstico: mira la brecha entre las dos curvas",
+  "    y hacia dónde se mueven.",
+  "",
+].join("\n");
+
+// === QUESTION BANK: 4 bloques x 12 (4 tier 1 + 4 tier 2 + 4 tier 3) ===
+var QUESTION_BANK = [
+  // ---------------- Perceptrón (2.1) ----------------
+  {
+    topic: "Perceptrón",
+    tier: 1,
+    title: "Tres círculos",
+    type: "mc",
+    question:
+      "¿Qué relación hay entre inteligencia artificial (IA), machine learning (ML) y deep learning (DL)?",
+    options: [
+      "A) El DL es parte del ML, y el ML es parte de la IA",
+      "B) Son tres nombres distintos para la misma idea",
+      "C) La IA es una parte del DL",
+      "D) El ML y el DL no tienen nada en común",
+    ],
+    correctAnswer: "A",
+    acceptedAnswers: null,
+    hint: "Piensa en tres círculos, uno dentro de otro: ¿cuál es el paraguas más amplio?",
+    feedback: {
+      correct:
+        "IA ⊃ ML ⊃ DL: el deep learning es un tipo de machine learning, que a su vez es una parte de la IA.",
+      incorrect: "Son círculos anidados: IA ⊃ ML ⊃ DL.",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 1,
+    title: "¿Quién escribe las reglas?",
+    type: "tf",
+    question:
+      "En la programación clásica el programador escribe las reglas; en machine learning el sistema las descubre a partir de datos y respuestas esperadas.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "V",
+    acceptedAnswers: null,
+    hint: "Compara qué entra y qué sale en cada uno de los dos flujos.",
+    feedback: {
+      correct:
+        "Clásica: reglas + datos → respuestas. ML: datos + respuestas → reglas.",
+      incorrect:
+        "Es verdadero: en ML le damos datos y respuestas, y el sistema descubre las reglas.",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 1,
+    title: "La activación por defecto",
+    type: "fill",
+    question:
+      "La activación ___ calcula max(0, x): deja pasar los positivos, anula los negativos y es la opción por defecto en capas ocultas.",
+    options: null,
+    correctAnswer: "ReLU",
+    acceptedAnswers: [
+      "relu",
+      "re lu",
+      "re-lu",
+      "rectified linear unit",
+      "unidad lineal rectificada",
+    ],
+    hint: "Son cuatro letras; su nombre viene de «unidad lineal rectificada» en inglés.",
+    feedback: {
+      correct: "ReLU = max(0, x): barata y la más usada en capas ocultas.",
+      incorrect: "Es ReLU (rectified linear unit).",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 1,
+    title: "Mover el umbral",
+    type: "short",
+    question:
+      "En y = f(w₁x₁ + w₂x₂ + w₃x₃ + b), ¿cómo se llama el término b, que desplaza el umbral de la neurona? (una palabra)",
+    options: null,
+    correctAnswer: "sesgo",
+    acceptedAnswers: ["sesgo", "el sesgo", "bias", "el bias", "b"],
+    hint: "En inglés se llama «bias».",
+    feedback: {
+      correct:
+        "El sesgo (bias) desplaza el umbral: la neurona se activa con más o menos facilidad.",
+      incorrect: "Es el sesgo (bias).",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 2,
+    title: "¿Voy a la fiesta?",
+    type: "mc",
+    question:
+      "Perceptrón con escalón: entradas x = (1, 1, 0), pesos w = (3, 1, 1) y umbral 2. ¿Cuánto vale la suma ponderada y qué decide?",
+    options: [
+      "A) Suma 2 · no va a la fiesta",
+      "B) Suma 4 · sí va a la fiesta",
+      "C) Suma 4 · no va a la fiesta",
+      "D) Suma 5 · sí va a la fiesta",
+    ],
+    correctAnswer: "B",
+    acceptedAnswers: null,
+    hint: "Multiplica cada entrada por su peso, suma y compara con el umbral.",
+    feedback: {
+      correct: "3·1 + 1·1 + 1·0 = 4 > 2 → salida 1: sí va a la fiesta.",
+      incorrect: "3·1 + 1·1 + 1·0 = 4, que supera el umbral 2 → salida 1 (sí).",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 2,
+    title: "Capas sin curvas",
+    type: "tf",
+    question:
+      "Sin activaciones no lineales, una pila de varias capas equivale a una sola capa (una única multiplicación de matrices).",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "V",
+    acceptedAnswers: null,
+    hint: "¿Qué obtienes al encadenar varias transformaciones lineales?",
+    feedback: {
+      correct:
+        "Lineal tras lineal sigue siendo lineal: la no linealidad es lo que da potencia a la profundidad.",
+      incorrect:
+        "Es verdadero: sin no linealidad, apilar capas no añade capacidad.",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 2,
+    title: "Varias clases",
+    type: "fill",
+    question:
+      "En clasificación multiclase, la capa de salida usa la activación ___, que convierte un vector en una distribución de probabilidad que suma 1.",
+    options: null,
+    correctAnswer: "softmax",
+    acceptedAnswers: [
+      "softmax",
+      "soft max",
+      "soft-max",
+      "funcion softmax",
+      "función softmax",
+    ],
+    hint: "Es una versión «suave» de quedarse con el máximo.",
+    feedback: {
+      correct: "Softmax: eˣⁱ / Σ eˣʲ, probabilidades que suman 1.",
+      incorrect: "Es softmax.",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 2,
+    title: "La pareja de la sigmoide",
+    type: "short",
+    question:
+      "¿Qué función de pérdida es la «compañera» natural de la sigmoide en clasificación binaria? (siglas en inglés)",
+    options: null,
+    correctAnswer: "BCE",
+    acceptedAnswers: [
+      "bce",
+      "binary cross-entropy",
+      "binary crossentropy",
+      "binary cross entropy",
+      "binary_crossentropy",
+      "entropia cruzada binaria",
+    ],
+    hint: "Es una entropía cruzada, en su versión para dos clases.",
+    feedback: {
+      correct: "BCE (binary cross-entropy), pareja de la sigmoide.",
+      incorrect: "Es BCE, la entropía cruzada binaria.",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 3,
+    title: "El bucle",
+    type: "mc",
+    question: "¿En qué orden se repiten los pasos del bucle de entrenamiento?",
+    options: [
+      "A) update → loss → forward → backward",
+      "B) backward → forward → update → loss",
+      "C) forward → loss → backward → update",
+      "D) loss → update → backward → forward",
+    ],
+    correctAnswer: "C",
+    acceptedAnswers: null,
+    hint: "Primero hay que predecir para poder medir el error; corregir es lo último.",
+    feedback: {
+      correct:
+        "Predecir, medir el error, calcular gradientes y actualizar pesos. Y vuelta a empezar.",
+      incorrect: "El orden es forward → loss → backward → update.",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 3,
+    title: "Datos con atípicos",
+    type: "mc",
+    question:
+      "Tienes un problema de regresión con bastantes valores atípicos (outliers). ¿Qué pérdida es más robusta?",
+    options: [
+      "A) MSE, porque eleva los errores al cuadrado",
+      "B) BCE, porque es la de la sigmoide",
+      "C) CCE, porque reparte entre clases",
+      "D) MAE, porque usa el valor absoluto del error",
+    ],
+    correctAnswer: "D",
+    acceptedAnswers: null,
+    hint: "Elevar al cuadrado hace que un error grande pese muchísimo.",
+    feedback: {
+      correct:
+        "MAE = mean(|ŷ − y|): no dispara la pérdida con los errores grandes.",
+      incorrect: "MSE es sensible a outliers; la robusta es MAE.",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 3,
+    title: "1958",
+    type: "fill",
+    question:
+      "El perceptrón, la primera neurona artificial entrenable, lo presentó ___ en 1958.",
+    options: null,
+    correctAnswer: "Rosenblatt",
+    acceptedAnswers: [
+      "rosenblatt",
+      "frank rosenblatt",
+      "f. rosenblatt",
+      "f rosenblatt",
+    ],
+    hint: "Es el primer hito de la línea temporal del tema; su apellido empieza por R.",
+    feedback: {
+      correct: "Frank Rosenblatt, 1958.",
+      incorrect: "Fue Frank Rosenblatt (1958).",
+    },
+  },
+  {
+    topic: "Perceptrón",
+    tier: 3,
+    title: "¿Quién diseña las features?",
+    type: "tf",
+    question:
+      "En deep learning, igual que en los enfoques «poco profundos», el humano diseña a mano las características y la red solo las combina.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "F",
+    acceptedAnswers: null,
+    hint: "Recuerda qué define el humano en deep learning y qué aprende la red.",
+    feedback: {
+      correct:
+        "En DL las características se aprenden dentro de la red; el humano define la arquitectura.",
+      incorrect:
+        "Es falso: en DL la red aprende las representaciones capa a capa.",
+    },
+  },
+
+  // ---------------- Multicapa (2.2) ----------------
+  {
+    topic: "Multicapa",
+    tier: 1,
+    title: "La fuerza de la conexión",
+    type: "mc",
+    question:
+      "En la analogía con la neurona biológica, ¿qué parte corresponde a los pesos wᵢ?",
+    options: [
+      "A) Las dendritas",
+      "B) El axón",
+      "C) El cuerpo celular (soma)",
+      "D) Las sinapsis",
+    ],
+    correctAnswer: "D",
+    acceptedAnswers: null,
+    hint: "Los pesos miden lo fuerte que es cada conexión entre neuronas.",
+    feedback: {
+      correct:
+        "Sinapsis ↔ pesos: la fuerza de cada conexión, que es lo que se aprende.",
+      incorrect:
+        "Dendritas = entradas, soma = suma, axón = salida; los pesos son las sinapsis.",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 1,
+    title: "Sentido único",
+    type: "tf",
+    question:
+      "En una red feedforward la información avanza en un único sentido, de la entrada a la salida, sin bucles.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "V",
+    acceptedAnswers: null,
+    hint: "«Feed forward» = alimentar hacia delante.",
+    feedback: {
+      correct: "Así es: el perceptrón y el MLP son feedforward.",
+      incorrect:
+        "Es verdadero: sin realimentación, la señal solo va hacia delante.",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 1,
+    title: "Uno u otro",
+    type: "fill",
+    question:
+      "El problema ___ («uno u otro, pero no ambos») no es linealmente separable.",
+    options: null,
+    correctAnswer: "XOR",
+    acceptedAnswers: [
+      "xor",
+      "x-or",
+      "or exclusivo",
+      "o exclusivo",
+      "o exclusiva",
+    ],
+    hint: "Es la «o exclusiva» de la lógica.",
+    feedback: {
+      correct:
+        "XOR: (0,1) y (1,0) dan 1; (0,0) y (1,1) dan 0. Ninguna recta los separa.",
+      incorrect: "Es el XOR (o exclusivo).",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 1,
+    title: "El error viaja atrás",
+    type: "short",
+    question:
+      "¿Cómo se llama el algoritmo que propaga el error desde la salida hacia atrás para ajustar todos los pesos de un MLP?",
+    options: null,
+    correctAnswer: "backpropagation",
+    acceptedAnswers: [
+      "backpropagation",
+      "backprop",
+      "back propagation",
+      "back-propagation",
+      "retropropagacion",
+      "retropropagacion del error",
+      "propagacion hacia atras",
+    ],
+    hint: "Su nombre en inglés dice literalmente «propagar hacia atrás».",
+    feedback: {
+      correct:
+        "Backpropagation (retropropagación), generalización de la regla delta.",
+      incorrect: "Es backpropagation (retropropagación).",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 2,
+    title: "Un paso de la regla delta",
+    type: "mc",
+    question:
+      "Regla delta Δw = η · (d − y) · x, con η = 0,1, salida deseada d = 1, salida real y = 0 y entrada x = 1. ¿Cuánto vale Δw?",
+    options: ["A) 0,1", "B) 0", "C) −0,1", "D) 1"],
+    correctAnswer: "A",
+    acceptedAnswers: null,
+    hint: "Primero calcula el error (d − y) y luego multiplica.",
+    feedback: {
+      correct: "Δw = 0,1 · (1 − 0) · 1 = 0,1: el peso sube un poco.",
+      incorrect: "Δw = 0,1 · (1 − 0) · 1 = 0,1.",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 2,
+    title: "¿Hacia delante o con memoria?",
+    type: "tf",
+    question:
+      "En una red recurrente la salida de la capa i va solo a la capa i+1, sin ninguna realimentación.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "F",
+    acceptedAnswers: null,
+    hint: "¿Qué tipo de red mantiene un estado interno (memoria)?",
+    feedback: {
+      correct:
+        "Eso describe una feedforward; las recurrentes tienen salidas que vuelven atrás.",
+      incorrect:
+        "Es falso: eso es una feedforward. La recurrente tiene realimentación y estado.",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 2,
+    title: "Sin error, sin cambio",
+    type: "fill",
+    question:
+      "En la regla delta, si el error (d − y) vale ___, el peso no cambia.",
+    options: null,
+    correctAnswer: "0",
+    acceptedAnswers: ["0", "cero", "0,0", "0.0"],
+    hint: "Si la neurona ya acierta, no hay nada que corregir.",
+    feedback: {
+      correct: "Error 0 → Δw = 0: la neurona ya acierta.",
+      incorrect: "Es 0: si d = y, el producto se anula.",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 2,
+    title: "Siglas",
+    type: "short",
+    question: "¿Cuáles son las siglas en inglés del perceptrón multicapa?",
+    options: null,
+    correctAnswer: "MLP",
+    acceptedAnswers: [
+      "mlp",
+      "multilayer perceptron",
+      "multi-layer perceptron",
+      "multi layer perceptron",
+    ],
+    hint: "Traduce «perceptrón multicapa» al inglés y quédate con las iniciales.",
+    feedback: {
+      correct: "MLP: Multi-Layer Perceptron.",
+      incorrect: "Es MLP (Multi-Layer Perceptron).",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 3,
+    title: "Romper el límite",
+    type: "mc",
+    question:
+      "¿Qué permite al MLP resolver problemas como el XOR, que el perceptrón simple no puede?",
+    options: [
+      "A) Usar una tasa de aprendizaje más alta",
+      "B) Capas ocultas con activaciones no lineales que transforman el espacio",
+      "C) Tener más entradas que el perceptrón simple",
+      "D) Eliminar el sesgo de todas las neuronas",
+    ],
+    correctAnswer: "B",
+    acceptedAnswers: null,
+    hint: "La solución del tema consiste en añadir algo entre la entrada y la salida.",
+    feedback: {
+      correct:
+        "Las capas ocultas transforman el espacio hasta que el problema sí es separable.",
+      incorrect: "La clave son las capas ocultas con activación no lineal.",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 3,
+    title: "Clasificar redes",
+    type: "mc",
+    question: "Según sus conexiones, ¿qué es una red ACON?",
+    options: [
+      "A) Una red con una subred distinta para cada clase",
+      "B) Una red en la que cada neurona solo ve una región de la entrada",
+      "C) Una sola red que reconoce todas las clases",
+      "D) Una red con realimentación y memoria",
+    ],
+    correctAnswer: "C",
+    acceptedAnswers: null,
+    hint: "Las siglas vienen de «All Class in One Network».",
+    feedback: {
+      correct:
+        "ACON = All Class in One Network; OCON tiene una subred por clase.",
+      incorrect:
+        "ACON = All Class in One Network: todas las clases en una red.",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 3,
+    title: "Cualquier función",
+    type: "fill",
+    question:
+      "Con suficientes neuronas ocultas, un MLP puede aproximar cualquier función: por eso se dice que es un aproximador ___.",
+    options: null,
+    correctAnswer: "universal",
+    acceptedAnswers: ["universal", "universales", "universal de funciones"],
+    hint: "Si vale para cualquier función, vale para todas.",
+    feedback: {
+      correct: "Aproximador universal: la base teórica de las redes profundas.",
+      incorrect: "Es «aproximador universal».",
+    },
+  },
+  {
+    topic: "Multicapa",
+    tier: 3,
+    title: "¿Cuantas más, mejor?",
+    type: "tf",
+    question: "Añadir más capas a una red siempre mejora el resultado.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "F",
+    acceptedAnswers: null,
+    hint: "Más profundidad también tiene un precio a la hora de entrenar.",
+    feedback: {
+      correct:
+        "Más capas permiten problemas más complejos, pero no siempre mejoran y cuestan más de entrenar.",
+      incorrect:
+        "Es falso: no siempre mejora, y una red más profunda es más difícil de entrenar.",
+    },
+  },
+
+  // ---------------- Entrenamiento (2.3) ----------------
+  {
+    topic: "Entrenamiento",
+    tier: 1,
+    title: "La brújula",
+    type: "mc",
+    question: "¿Hacia dónde apunta el gradiente ∇L de la pérdida?",
+    options: [
+      "A) Hacia el mínimo global de la pérdida",
+      "B) Siempre hacia el origen de coordenadas",
+      "C) Hacia donde la pérdida crece más rápido",
+      "D) En una dirección elegida al azar",
+    ],
+    correctAnswer: "C",
+    acceptedAnswers: null,
+    hint: "Por eso, para bajar, damos el paso con el signo contrario.",
+    feedback: {
+      correct: "∇L apunta al máximo ascenso; para bajar seguimos −∇L.",
+      incorrect:
+        "El gradiente señala la dirección de máximo ascenso; bajamos por −∇L.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 1,
+    title: "Paso y pasada",
+    type: "tf",
+    question:
+      "Una iteración es una pasada completa por todos los datos de entrenamiento.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "F",
+    acceptedAnswers: null,
+    hint: "Distingue entre un paso (un batch) y recorrer el dataset entero.",
+    feedback: {
+      correct:
+        "Eso es una época; una iteración es un solo paso (un batch → una actualización).",
+      incorrect:
+        "Es falso: eso es una época. Una iteración es un paso con un batch.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 1,
+    title: "El tamaño del paso",
+    type: "fill",
+    question:
+      "La regla de actualización es w ← w − ___ · ∇L, donde ese símbolo griego es el learning rate.",
+    options: null,
+    correctAnswer: "η",
+    acceptedAnswers: ["η", "eta", "lr", "learning rate", "tasa de aprendizaje"],
+    hint: "Es una letra griega que se parece a una «n» con cola.",
+    feedback: {
+      correct: "η (eta), el learning rate: cuánto nos movemos en cada paso.",
+      incorrect: "Es η (eta), el learning rate.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 1,
+    title: "El de por defecto",
+    type: "short",
+    question:
+      "¿Qué optimizador combina momentum y paso adaptativo por peso, y es el punto de partida por defecto en la mayoría de proyectos?",
+    options: null,
+    correctAnswer: "Adam",
+    acceptedAnswers: ["adam", "el adam", "optimizador adam", "adam optimizer"],
+    hint: "Su nombre es también un nombre propio de persona (Kingma & Ba, 2015).",
+    feedback: {
+      correct: "Adam: momentum + paso adaptativo. Un buen inicio: Adam(1e-3).",
+      incorrect: "Es Adam.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 2,
+    title: "Contar pasos",
+    type: "mc",
+    question:
+      "Con 6 000 ejemplos y un batch size de 200, ¿cuántas iteraciones tiene una época?",
+    options: ["A) 200", "B) 6 000", "C) 60", "D) 30"],
+    correctAnswer: "D",
+    acceptedAnswers: null,
+    hint: "Divide el número de ejemplos entre los que entran en cada paso.",
+    feedback: {
+      correct: "6 000 / 200 = 30 iteraciones por época.",
+      incorrect: "6 000 / 200 = 30.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 2,
+    title: "Zancadas de gigante",
+    type: "tf",
+    question:
+      "Si el learning rate es demasiado grande, la pérdida puede rebotar de un lado a otro del valle o incluso crecer (divergir).",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "V",
+    acceptedAnswers: null,
+    hint: "Imagina dar pasos enormes en una ladera estrecha.",
+    feedback: {
+      correct:
+        "Con η demasiado grande se rebota o se diverge (la pérdida puede llegar a NaN).",
+      incorrect:
+        "Es verdadero: pasos enormes rebotan por las paredes o divergen.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 2,
+    title: "Un paso cuesta abajo",
+    type: "fill",
+    question:
+      "Un paso de descenso del gradiente con w = 2, ∇L = 4 y η = 0,1. El nuevo peso es w = ___.",
+    options: null,
+    correctAnswer: "1,6",
+    acceptedAnswers: ["1,6", "1.6", "1,60", "1.60"],
+    hint: "Aplica w ← w − η·∇L.",
+    feedback: {
+      correct: "2 − 0,1 · 4 = 2 − 0,4 = 1,6.",
+      incorrect: "w = 2 − 0,1 · 4 = 1,6.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 2,
+    title: "Un puñado por paso",
+    type: "short",
+    question:
+      "¿Cómo se llama la estrategia que usa un puñado de ejemplos (32, 64, 128…) en cada actualización de pesos?",
+    options: null,
+    correctAnswer: "mini-batch",
+    acceptedAnswers: [
+      "mini-batch",
+      "minibatch",
+      "mini batch",
+      "mini-lote",
+      "minilote",
+      "mini lote",
+      "mini-batches",
+    ],
+    hint: "Ni el lote completo ni un solo ejemplo: un lote pequeño.",
+    feedback: {
+      correct:
+        "Mini-batch: el equilibrio entre estabilidad, velocidad y memoria.",
+      incorrect: "Es mini-batch (mini-lote).",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 3,
+    title: "La bola que rueda",
+    type: "mc",
+    question: "¿Qué aporta el momentum al descenso del gradiente?",
+    options: [
+      "A) Acumula una velocidad con los pasos anteriores, que reduce el zigzag y acelera",
+      "B) Da a cada peso un learning rate propio según sus gradientes",
+      "C) Apaga al azar algunas neuronas en cada paso",
+      "D) Calcula el gradiente exacto con todo el dataset",
+    ],
+    correctAnswer: "A",
+    acceptedAnswers: null,
+    hint: "Piensa en una bola pesada que gana inercia cuesta abajo.",
+    feedback: {
+      correct:
+        "v ← β·v − η·∇L: la inercia cancela el zigzag y acelera en la dirección buena.",
+      incorrect:
+        "El momentum acumula velocidad (inercia). El paso por peso es RMSProp.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 3,
+    title: "Calentar motores",
+    type: "mc",
+    question:
+      "En la programación del learning rate, ¿en qué consiste el warmup?",
+    options: [
+      "A) Mantener η fijo durante todo el entrenamiento",
+      "B) Arrancar con η pequeño y subirlo al principio",
+      "C) Bajar η siguiendo una curva de coseno",
+      "D) Multiplicar η por 10 cuando la pérdida se estanca",
+    ],
+    correctAnswer: "B",
+    acceptedAnswers: null,
+    hint: "«Warm up» = calentar antes de ir a tope. Es clave en Transformers.",
+    feedback: {
+      correct: "Warmup: empezar pequeñito y subir al inicio.",
+      incorrect: "Warmup = arrancar con η pequeño y subirlo al principio.",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 3,
+    title: "Un paso por peso",
+    type: "fill",
+    question:
+      "El método adaptativo ___ da a cada peso su propio tamaño de paso según cómo de grandes han sido sus gradientes; Adam lo combina con momentum.",
+    options: null,
+    correctAnswer: "RMSProp",
+    acceptedAnswers: ["rmsprop", "rms prop", "rms-prop", "adagrad", "ada grad"],
+    hint: "Su nombre lleva las siglas de la media cuadrática (RMS).",
+    feedback: {
+      correct:
+        "RMSProp (y AdaGrad): paso más corto a los pesos con gradientes grandes.",
+      incorrect: "Es RMSProp (AdaGrad también es adaptativo).",
+    },
+  },
+  {
+    topic: "Entrenamiento",
+    tier: 3,
+    title: "Un solo ejemplo",
+    type: "tf",
+    question:
+      "El SGD estocástico, que usa un único ejemplo por paso, da un gradiente exacto y una bajada muy estable.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "F",
+    acceptedAnswers: null,
+    hint: "¿Cuánto representa un solo ejemplo a todo el dataset?",
+    feedback: {
+      correct: "Un ejemplo por paso es rapidísimo pero muy ruidoso: zigzaguea.",
+      incorrect:
+        "Es falso: el gradiente exacto y estable es el del lote completo; el SGD es ruidoso.",
+    },
+  },
+
+  // ---------------- Regularización (2.4) ----------------
+  {
+    topic: "Regularización",
+    tier: 1,
+    title: "El que se empolla las respuestas",
+    type: "mc",
+    question: "¿Qué describe mejor el sobreajuste (overfitting)?",
+    options: [
+      "A) Error alto en entrenamiento y en datos nuevos",
+      "B) Error muy bajo en entrenamiento pero alto con datos nuevos",
+      "C) Error bajo tanto en entrenamiento como en datos nuevos",
+      "D) La pérdida crece desde la primera época",
+    ],
+    correctAnswer: "B",
+    acceptedAnswers: null,
+    hint: "Recuerda al estudiante que saca un 10 en el simulacro y se hunde en el examen real.",
+    feedback: {
+      correct:
+        "Borda el entrenamiento y falla con datos nuevos: ha memorizado.",
+      incorrect:
+        "Overfitting = entrenamiento casi perfecto, datos nuevos mal. Esa brecha es el síntoma.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 1,
+    title: "Regla de oro",
+    type: "tf",
+    question:
+      "El conjunto de test se usa una sola vez, al final, para tener una estimación honesta de la generalización.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "V",
+    acceptedAnswers: null,
+    hint: "¿Qué pasa si ajustas el modelo mirando el test?",
+    feedback: {
+      correct:
+        "El test no se toca hasta el final; si ajustas contra él, deja de ser honesto.",
+      incorrect: "Es verdadero: el test se toca una sola vez, al final.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 1,
+    title: "Apagar neuronas",
+    type: "fill",
+    question:
+      "La técnica ___ apaga al azar una fracción de las neuronas en cada paso de entrenamiento.",
+    options: null,
+    correctAnswer: "dropout",
+    acceptedAnswers: ["dropout", "drop-out", "drop out"],
+    hint: "En inglés, «dejar caer» o «abandonar».",
+    feedback: {
+      correct:
+        "Dropout: la red no puede depender de ninguna neurona en concreto.",
+      incorrect: "Es dropout.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 1,
+    title: "Parar a tiempo",
+    type: "short",
+    question:
+      "¿Cómo se llama (en inglés) la técnica que detiene el entrenamiento cuando el error de validación deja de mejorar?",
+    options: null,
+    correctAnswer: "early stopping",
+    acceptedAnswers: [
+      "early stopping",
+      "earlystopping",
+      "early-stopping",
+      "parada temprana",
+      "parada anticipada",
+    ],
+    hint: "Dos palabras: «temprano» y «parar».",
+    feedback: {
+      correct:
+        "Early stopping: barata y muy efectiva; solo decide cuándo parar.",
+      incorrect: "Es early stopping (parada temprana).",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 2,
+    title: "Diagnóstico de la red A",
+    type: "mc",
+    question:
+      "Una red da 99 % de acierto en entrenamiento y 74 % en validación, y la pérdida de validación lleva 10 épocas subiendo. ¿Diagnóstico?",
+    options: [
+      "A) Underfitting: le falta capacidad",
+      "B) Va bien: hay que entrenar más épocas",
+      "C) Overfitting: está memorizando",
+      "D) El learning rate es demasiado pequeño",
+    ],
+    correctAnswer: "C",
+    acceptedAnswers: null,
+    hint: "Fíjate en la brecha entre train y validación y hacia dónde va la validación.",
+    feedback: {
+      correct: "Brecha de 25 puntos y validación empeorando: overfitting.",
+      incorrect:
+        "Es overfitting: train casi perfecto y validación cada vez peor.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 2,
+    title: "Dos sabores",
+    type: "tf",
+    question:
+      "La regularización L1 tiende a llevar a cero los pesos poco útiles (modelos dispersos), mientras que L2 los encoge pero casi nunca los deja en cero exacto.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "V",
+    acceptedAnswers: null,
+    hint: "Compara cómo empuja cada una: con la misma fuerza a todos o en proporción al peso.",
+    feedback: {
+      correct:
+        "L1 (signo) empuja igual a todos y anula los poco útiles; L2 (2λw) encoge sin anular.",
+      incorrect:
+        "Es verdadero: L1 da modelos dispersos; L2, pesos pequeños y repartidos.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 2,
+    title: "El reescalado",
+    type: "fill",
+    question:
+      "Con dropout p = 0,5 (inverted dropout), durante el entrenamiento las neuronas que siguen vivas se multiplican por ___.",
+    options: null,
+    correctAnswer: "2",
+    acceptedAnswers: ["2", "dos", "x2", "×2", "2,0", "2.0"],
+    hint: "El factor es 1 / (1 − p).",
+    feedback: {
+      correct:
+        "1 / (1 − 0,5) = 2: así la activación media es igual en entrenamiento y en test.",
+      incorrect: "1 / (1 − 0,5) = 2.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 2,
+    title: "Afinar",
+    type: "short",
+    question:
+      "¿Qué conjunto de datos se usa para elegir hiperparámetros y vigilar el overfitting durante el entrenamiento?",
+    options: null,
+    correctAnswer: "validación",
+    acceptedAnswers: [
+      "validacion",
+      "validación",
+      "conjunto de validacion",
+      "el de validacion",
+      "validation",
+      "val",
+    ],
+    hint: "Ni el que ajusta los pesos ni el que se toca una sola vez al final.",
+    feedback: {
+      correct: "El de validación (~15 %): para afinar.",
+      incorrect: "Es el de validación.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 3,
+    title: "Diagnóstico de la red B",
+    type: "mc",
+    question:
+      "Otra red da 68 % en entrenamiento y 66 % en validación; las dos curvas se aplanan juntas, muy arriba. ¿Qué harías?",
+    options: [
+      "A) Añadir dropout y L2",
+      "B) Parar antes con early stopping",
+      "C) Usar el test para ajustar hiperparámetros",
+      "D) Dar más capacidad al modelo y regularizar menos",
+    ],
+    correctAnswer: "D",
+    acceptedAnswers: null,
+    hint: "Sin brecha pero con mal acierto en ambas: ¿sesgo o varianza?",
+    feedback: {
+      correct:
+        "Underfitting (sesgo alto): más capacidad, menos regularización.",
+      incorrect:
+        "Es underfitting: hace falta más capacidad, no más regularización.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 3,
+    title: "El regularizador definitivo",
+    type: "mc",
+    question:
+      "Según el tema, ¿cuál es el regularizador más potente cuando es posible usarlo?",
+    options: [
+      "A) Conseguir más datos",
+      "B) Subir el learning rate",
+      "C) Añadir más capas",
+      "D) Entrenar más épocas",
+    ],
+    correctAnswer: "A",
+    acceptedAnswers: null,
+    hint: "Reduce la varianza sin quitar capacidad a la red.",
+    feedback: {
+      correct: "Más datos reducen la varianza sin sacrificar capacidad.",
+      incorrect: "El mejor regularizador es conseguir más datos.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 3,
+    title: "Sesgo y…",
+    type: "fill",
+    question:
+      "El underfitting corresponde a un sesgo alto; el overfitting, a una ___ alta.",
+    options: null,
+    correctAnswer: "varianza",
+    acceptedAnswers: ["varianza", "la varianza", "variance"],
+    hint: "Es el otro lado del compromiso central del tema.",
+    feedback: {
+      correct:
+        "Varianza alta: el modelo cambia mucho con cada muestra y memoriza el ruido.",
+      incorrect: "Es varianza: el compromiso sesgo–varianza.",
+    },
+  },
+  {
+    topic: "Regularización",
+    tier: 3,
+    title: "Dropout en test",
+    type: "tf",
+    question:
+      "En test, con dropout, se siguen apagando neuronas al azar en cada predicción.",
+    options: ["VERDADERO", "FALSO"],
+    correctAnswer: "F",
+    acceptedAnswers: null,
+    hint: "Dropout solo está activo en una de las dos fases.",
+    feedback: {
+      correct:
+        "En test todas las neuronas están activas; el dropout solo actúa al entrenar.",
+      incorrect:
+        "Es falso: en test todas las neuronas vuelven a estar activas.",
+    },
+  },
+];
+
+// === TRAMOS DE LA BAJADA: se asignan por posición en la partida ===
+var ROOMS = {
+  s1: {
+    room: "&#127956; LA CIMA",
+    narrative:
+      "La cordada despierta en la cumbre, a 4 000 metros. El viento arrecia y la pérdida está en lo más alto. Hay que bajar al valle paso a paso.",
+  },
+  s2: {
+    room: "&#127787; LADERA DE NIEBLA",
+    narrative:
+      "La niebla lo cubre todo. Solo notas la pendiente bajo las botas: cada paso, cuesta abajo, siguiendo la inclinación.",
+  },
+  A: {
+    room: "&#129482; CORREDOR DE GRIETAS",
+    narrative:
+      "Grietas azules cortan el glaciar. Un paso demasiado largo y caes; uno demasiado corto y no llegas nunca.",
+  },
+  B: {
+    room: "&#127788; ARISTA DEL VIENTO",
+    narrative:
+      "Una cresta estrecha entre dos abismos. El viento empuja de lado y la inercia de la cordada te mantiene en la línea.",
+  },
+  s3: {
+    room: "&#128293; REFUGIO DEL COLLADO",
+    narrative:
+      "Una cabaña de piedra a media ladera. Chimenea encendida, mapas en la mesa y el libro de ruta de otras expediciones.",
+  },
+  C: {
+    room: "&#9928; FRENTE DE TORMENTA",
+    narrative:
+      "Una tormenta se echa encima. Quien sigue cada ráfaga se pierde: la tormenta es el sobreajuste, y solo la cruza quien no persigue el ruido.",
+  },
+  D: {
+    room: "&#127794; BOSQUE DEL ATAJO",
+    narrative:
+      "Un sendero entre pinos promete un atajo. Las huellas de antes parecen un camino… o solo un recuerdo memorizado.",
+  },
+  s4: {
+    room: "&#9978; CAMPAMENTO BASE",
+    narrative:
+      "Ya se ven las tiendas y el humo de la hoguera. Tres pasos más y la expedición llegará al valle: el mínimo de la pérdida.",
+  },
+};
+function _withRoom(arr, key) {
+  return arr.map(function (q) {
+    var c = {};
+    for (var k in q) c[k] = q[k];
+    c.room = ROOMS[key].room;
+    c.narrative = ROOMS[key].narrative;
+    return c;
+  });
+}
+function _assignRooms() {
+  shared1 = _withRoom(shared1, "s1");
+  shared2 = _withRoom(shared2, "s2");
+  branch1A = _withRoom(branch1A, "A");
+  branch1B = _withRoom(branch1B, "B");
+  shared3 = _withRoom(shared3, "s3");
+  branch2C = _withRoom(branch2C, "C");
+  branch2D = _withRoom(branch2D, "D");
+  shared4 = _withRoom(shared4, "s4");
+}
+QUESTION_BANK.forEach(function (q) {
+  q.room = "&#127956; " + q.topic.toUpperCase();
+  q.narrative = "Banco de preguntas · " + q.topic + " · nivel " + q.tier;
+});
+
+// === PHRASES (16 finales) ===
+// índice = hash(nombre)*4 + ruta: 0 = Grietas+Tormenta, 1 = Grietas+Bosque, 2 = Arista+Tormenta, 3 = Arista+Bosque
+var PHRASES = [
+  "Ni un paso demasiado largo ni uno demasiado corto: cruzaste las grietas y la tormenta con el learning rate justo.",
+  "Saltaste las grietas y no te dejaste engañar por el atajo. El valle te esperaba abajo.",
+  "La inercia te sostuvo en la arista y la tormenta no te desvió. Momentum puro.",
+  "Del viento de la cresta al bosque del atajo: bajaste sin memorizar huellas, generalizando cada paso.",
+  "Siguiendo −∇L, paso a paso, la cordada ha llegado al valle. Pérdida mínima alcanzada.",
+  "Cada grieta fue un error corregido con la regla delta. Has bajado entera la montaña.",
+  "Bajaste como Adam: con inercia y con un paso a la medida de cada ladera.",
+  "No perseguiste el ruido ni las huellas viejas. Eso es generalizar: el valle es tuyo.",
+  "En la niebla solo se nota la pendiente… y tú supiste leerla. Campamento base alcanzado.",
+  "La cordada cruzó el XOR del glaciar gracias a sus capas ocultas. ¡Cumbre y valle!",
+  "La tormenta del sobreajuste quedó atrás: paraste a tiempo y bajaste por el camino bueno.",
+  "Un paso, una iteración; la montaña entera, una época. Has completado la expedición.",
+  "Del perceptrón en la cima al MLP en el valle: el Tema 2 entero en una sola bajada.",
+  "Ni sesgo ni varianza: la cordada bajó justo por el centro de la U.",
+  "Como un avión que aterriza: zancadas arriba, pasitos al final. Bienvenido/a al valle.",
+  "Sin mapa del paisaje completo y solo con la pendiente local, has encontrado el mínimo. Expedición GRADIENTE completada.",
+];
+
+
+// === AJUSTES DE TEMA (paleta montaña y etiquetas de botones) ===
+(function () {
+  var st = document.createElement("style");
+  st.textContent =
+    ".phrase-box{background:linear-gradient(135deg,rgba(14,38,60,.92),rgba(8,22,38,.92))!important;border-color:#ff7a1a!important;box-shadow:0 0 40px rgba(255,122,26,.25),inset 0 0 30px rgba(0,0,0,.3)!important}" +
+    "#toggle3d{background:rgba(8,20,34,.75)!important}" +
+    ".title-screen h1{color:#ff8a33}" +
+    ".title-screen .subtitle,.title-screen .instructions{color:#e6f1fa;text-shadow:0 1px 6px rgba(0,0,0,.9)}";
+  document.head.appendChild(st);
+  var h = document.querySelector("#schemaPanel h2");
+  if (h) h.innerHTML = "&#128506; CUADERNO DE RUTA";
+})();
+function _relabelButtons() {
+  var app = document.getElementById("app");
+  if (!app) return;
+  var c = app.querySelector(".confirm-btn");
+  if (c) c.innerHTML = "&#9935; CONFIRMAR RESPUESTA";
+  var r = app.querySelector(".schema-btn");
+  if (r) r.innerHTML = "&#128506; REFERENCIA";
+  var n = app.querySelectorAll(".next-btn");
+  for (var i = 0; i < n.length; i++)
+    if (n[i].textContent.indexOf("AVANZAR") !== -1)
+      n[i].innerHTML = "DESCENDER &#8600;";
+  var p = app.querySelector(".progress");
+  if (p) p.innerHTML = p.innerHTML.replace("PRUEBA", "TRAMO");
+}
+var _renderChallengeBase = renderChallenge;
+renderChallenge = function (app, ch) {
+  _renderChallengeBase(app, ch);
+  _relabelButtons();
+};
+var _submitAnswerBase = submitAnswer;
+submitAnswer = function () {
+  _submitAnswerBase();
+  _relabelButtons();
+};
+
+// === RENDER: pantallas temáticas ===
+function renderTitle(app) {
+  app.innerHTML =
+    '<div class="screen title-screen">' +
+    '<div class="swords">&#127956; &#129495; &#9978;</div>' +
+    "<h1>EXPEDICIÓN<br>GRADIENTE</h1>" +
+    '<p class="subtitle">— Escape Room · Tema 2 · De la neurona al entrenamiento —</p>' +
+    '<input type="text" id="nameInput" placeholder="Tu nombre y apellido" maxlength="40" autocomplete="off">' +
+    '<button onclick="startGame()">&#129495; ENCORDARSE</button>' +
+    '<p class="instructions">Perceptrón · MLP · Entrenamiento · Regularización<br>Aprendizaje Profundo · CUNEF</p>' +
+    "</div>";
+  var inp = document.getElementById("nameInput");
+  if (inp) {
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startGame();
+      }
+    });
+  }
+}
+
+function renderIntro(app) {
+  app.innerHTML =
+    '<div class="screen intro-screen">' +
+    "<h2>&#9888; ATRAPADOS EN LA CIMA</h2>" +
+    '<p>Jefe/a de cordada <span class="name-display">' +
+    state.name +
+    "</span>: la expedición GRADIENTE ha hecho cumbre, pero se echa encima la noche y el temporal. Hay que bajar al valle, el punto más bajo del paisaje: el <em>mínimo de la pérdida</em>.</p>" +
+    "<p>La bajada tiene <strong>15 tramos</strong>. En cada uno tendrás que demostrar lo que sabes del Tema 2: la <em>neurona</em> (perceptrón), las <em>capas</em> (perceptrón multicapa), el <em>descenso</em> (entrenamiento) y cómo no perderse en la <em>tormenta</em> (sobreajuste y regularización). Dos veces el sendero se bifurca y tendrás que elegir.</p>" +
+    '<p class="warning">&#9829;&#9829;&#9829; Tienes 3 vidas. Cada respuesta incorrecta resta una. Si las pierdes todas, el rescate te devuelve a la cima.</p>' +
+    "<p>Selecciona una opción o escribe tu respuesta y pulsa <strong>CONFIRMAR</strong> (o Enter). El botón <strong>REFERENCIA</strong> abre el cuaderno de ruta: te orienta, pero no te da las respuestas.</p>" +
+    '<p class="note">Las preguntas dependen de tu nombre y de la fecha: cada persona tiene su propia ruta. Al llegar al valle obtendrás un código de verificación para el profesor.</p>' +
+    '<button onclick="startAdventure()">&#127956; EMPEZAR EL DESCENSO</button>' +
+    "</div>";
+}
+
+function renderBranch(app, id) {
+  var html = '<div class="screen branch-screen">';
+  if (id === 1) {
+    html +=
+      "<h2>&#129517; EL SENDERO SE BIFURCA</h2>" +
+      '<p class="narrative">La niebla se abre un momento y ves dos rutas. Las dos llevan al refugio del collado. Elige por dónde baja la cordada.</p>' +
+      '<div class="branch-options">' +
+      '<div class="branch-card" onclick="chooseBranch(1,\'A\')"><div class="icon">&#129482;</div><h3>CORREDOR DE GRIETAS</h3><p>Cruza el glaciar midiendo bien cada paso.</p></div>' +
+      '<div class="branch-card" onclick="chooseBranch(1,\'B\')"><div class="icon">&#127788;</div><h3>ARISTA DEL VIENTO</h3><p>Avanza por la cresta, con la inercia de la cordada.</p></div>' +
+      "</div>";
+  } else {
+    html +=
+      "<h2>&#129517; ÚLTIMA BIFURCACIÓN</h2>" +
+      '<p class="narrative">Desde el refugio se ve el valle. Quedan dos caminos hasta el campamento base, y ninguno es fácil.</p>' +
+      '<div class="branch-options">' +
+      '<div class="branch-card" onclick="chooseBranch(2,\'C\')"><div class="icon">&#9928;</div><h3>FRENTE DE TORMENTA</h3><p>Atraviesa el temporal sin perseguir cada ráfaga.</p></div>' +
+      '<div class="branch-card" onclick="chooseBranch(2,\'D\')"><div class="icon">&#127794;</div><h3>BOSQUE DEL ATAJO</h3><p>Baja entre los pinos sin fiarte de las huellas viejas.</p></div>' +
+      "</div>";
+  }
+  html += "</div>";
+  app.innerHTML = html;
+}
+
+function renderGameOver(app) {
+  app.innerHTML =
+    '<div class="screen gameover-screen">' +
+    '<div class="skull">&#127784;</div>' +
+    "<h1>ALUD</h1>" +
+    "<p>Demasiados pasos en falso: una avalancha ha barrido la ruta y el rescate te ha devuelto a la cima.<br>Repasa el Tema 2 y vuelve a intentarlo.</p>" +
+    '<button onclick="restartGame()">&#8635; VOLVER A LA CIMA</button>' +
+    "</div>";
+}
+
+function renderVictory(app) {
+  var code = getCompletionCode();
+  var phrase = PHRASES[getFinalPhraseIndex()] || PHRASES[0];
+  var routes = { A: "Grietas", B: "Arista", C: "Tormenta", D: "Bosque" };
+  app.innerHTML =
+    '<div class="screen victory-screen">' +
+    '<div class="trophy">&#9978;</div>' +
+    "<h1>¡EN EL VALLE!</h1>" +
+    '<p class="subtitle" style="font-size:.7em;margin-top:10px">La cordada ha llegado al campamento base: pérdida mínima.</p>' +
+    '<div class="phrase-box"><p class="phrase-text">&laquo; ' +
+    phrase +
+    " &raquo;</p></div>" +
+    '<div class="completion-info">' +
+    '<p>Jefe/a de cordada: <span class="name-display">' +
+    state.name +
+    "</span></p>" +
+    "<p>Ruta: " +
+    (routes[state.branch1] || "?") +
+    " → " +
+    (routes[state.branch2] || "?") +
+    " · Vidas: " +
+    Math.min(state.lives, 3) +
+    "/3</p>" +
+    '<p style="margin-top:15px">CÓDIGO DE VERIFICACIÓN:</p>' +
+    '<div class="code-box">' +
+    code +
+    "</div>" +
+    '<p class="instructions">Copia este código y la frase final y entrégaselos al profesor.</p>' +
+    "</div>" +
+    '<button onclick="restartGame()">&#8635; NUEVA EXPEDICIÓN</button>' +
+    "</div>";
+}
+
+// === ESCENAS 3D (montaña: azul glaciar, nieve y naranja de seguridad) ===
+var SNOW = 0xe6f0f8,
+  ICE = 0x7fb8e0,
+  ROCK = 0x3d4a58,
+  ORANGE = 0xff7a1a,
+  NIGHT = 0x0b1724;
+function _baseScene(name, fogDensity, fogColor) {
+  clearScene();
+  tjs.currentScene = name;
+  tjs.scene.fog = new THREE.FogExp2(fogColor || NIGHT, fogDensity || 0.04);
+  addLight("ambient", 0x8fb3d9, 0.45);
+  var hemi = new THREE.HemisphereLight(0xbfdcff, 0x1a2633, 0.55);
+  tjs.scene.add(hemi);
+  tjs.sceneObjects.push(hemi);
+}
+function _sun(color, intensity, pos) {
+  var d = new THREE.DirectionalLight(color, intensity);
+  d.position.set(pos[0], pos[1], pos[2]);
+  tjs.scene.add(d);
+  tjs.sceneObjects.push(d);
+  return d;
+}
+function _cam(x, y, z, lx, ly, lz) {
+  tjs.camera.position.set(x, y, z);
+  tjs.camera.lookAt(lx, ly, lz);
+}
+function _noise(x, z) {
+  return (
+    Math.sin(x * 0.9 + z * 0.4) * 0.25 +
+    Math.sin(x * 2.1 - z * 1.7) * 0.12 +
+    Math.cos(z * 1.3 + x * 0.2) * 0.18
+  );
+}
+// Terreno con altura h(x, z) y color por altitud (roca → nieve)
+function _terrain(w, d, seg, hFn, pos, snowLine) {
+  var geo = new THREE.PlaneGeometry(w, d, seg, seg);
+  geo.rotateX(-Math.PI / 2);
+  var p = geo.attributes.position,
+    cols = new Float32Array(p.count * 3),
+    c = new THREE.Color(),
+    sl = snowLine === undefined ? 1.2 : snowLine;
+  for (var i = 0; i < p.count; i++) {
+    var x = p.getX(i),
+      z = p.getZ(i),
+      y = hFn(x, z);
+    p.setY(i, y);
+    var t = Math.max(
+      0,
+      Math.min(1, (y - sl) / 0.8 + 0.5 + Math.sin(x * 3.1 + z * 2.3) * 0.15),
+    );
+    c.setHex(ROCK).lerp(new THREE.Color(SNOW), t);
+    cols[i * 3] = c.r;
+    cols[i * 3 + 1] = c.g;
+    cols[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  var m = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      roughness: 0.95,
+      metalness: 0,
+    }),
+  );
+  if (pos) m.position.set(pos[0], pos[1], pos[2]);
+  m.receiveShadow = true;
+  tjs.scene.add(m);
+  tjs.sceneObjects.push(m);
+  return m;
+}
+// Nieve que cae (con viento lateral opcional)
+function _snow(count, speed, wind, color, size) {
+  var geo = new THREE.BufferGeometry(),
+    pos = new Float32Array(count * 3);
+  for (var i = 0; i < count; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 24;
+    pos[i * 3 + 1] = Math.random() * 10;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 16 - 2;
+  }
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  var pts = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      color: color || 0xffffff,
+      size: size || 0.07,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    }),
+  );
+  tjs.scene.add(pts);
+  tjs.sceneObjects.push(pts);
+  var sp = speed || 0.02,
+    wd = wind || 0;
+  tjs.animCallbacks.push(function (t) {
+    var a = pts.geometry.attributes.position.array;
+    for (var j = 0; j < count; j++) {
+      a[j * 3 + 1] -= sp + (j % 4) * sp * 0.3;
+      a[j * 3] += wd + Math.sin(t + j) * 0.004;
+      if (a[j * 3 + 1] < 0) a[j * 3 + 1] = 10;
+      if (a[j * 3] > 12) a[j * 3] = -12;
+      if (a[j * 3] < -12) a[j * 3] = 12;
+    }
+    pts.geometry.attributes.position.needsUpdate = true;
+  });
+  return pts;
+}
+function _mat(color, emissive, ei) {
+  return new THREE.MeshStandardMaterial({
+    color: color,
+    emissive: emissive === undefined ? 0x000000 : emissive,
+    emissiveIntensity: ei || 0,
+    roughness: 0.7,
+    metalness: 0.05,
+  });
+}
+// Alpinista: cuerpo naranja, casco y mochila
+function _climber(x, y, z, jacket) {
+  var g = new THREE.Group();
+  var body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.16, 0.5, 10),
+    _mat(jacket || ORANGE, jacket || ORANGE, 0.25),
+  );
+  body.position.y = 0.45;
+  var head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 12, 12),
+    _mat(0xf2c9a0),
+  );
+  head.position.y = 0.82;
+  var helmet = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+    _mat(0xffffff),
+  );
+  helmet.position.y = 0.86;
+  var pack = new THREE.Mesh(
+    new THREE.BoxGeometry(0.22, 0.3, 0.12),
+    _mat(0x1f4f7a),
+  );
+  pack.position.set(0, 0.5, -0.16);
+  var legs = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.08, 0.32, 8),
+    _mat(0x223344),
+  );
+  legs.position.y = 0.16;
+  g.add(body, head, helmet, pack, legs);
+  g.position.set(x, y, z);
+  tjs.scene.add(g);
+  tjs.sceneObjects.push(g);
+  return g;
+}
+function _rope(points, color) {
+  var geo = new THREE.BufferGeometry().setFromPoints(points);
+  var l = new THREE.Line(
+    geo,
+    new THREE.LineBasicMaterial({ color: color || ORANGE }),
+  );
+  tjs.scene.add(l);
+  tjs.sceneObjects.push(l);
+  return l;
+}
+function _cordada(base, dx, dz, hFn) {
+  var cl = [],
+    pts = [];
+  for (var i = 0; i < 3; i++) {
+    var x = base[0] + i * dx,
+      z = base[2] + i * dz,
+      y = hFn ? hFn(x, z) : base[1];
+    cl.push(_climber(x, y, z, i === 1 ? 0xffb020 : ORANGE));
+    pts.push(new THREE.Vector3(x, y + 0.55, z));
+  }
+  _rope(pts);
+  return cl;
+}
+function _pine(x, y, z, s) {
+  var k = s || 1;
+  addObj(
+    new THREE.CylinderGeometry(0.06 * k, 0.08 * k, 0.4 * k, 6),
+    _mat(0x4a3322),
+    [x, y + 0.2 * k, z],
+  );
+  addObj(new THREE.ConeGeometry(0.45 * k, 0.9 * k, 7), _mat(0x1f4a3a), [
+    x,
+    y + 0.75 * k,
+    z,
+  ]);
+  addObj(new THREE.ConeGeometry(0.33 * k, 0.7 * k, 7), _mat(0x2a5d48), [
+    x,
+    y + 1.2 * k,
+    z,
+  ]);
+  addObj(new THREE.ConeGeometry(0.16 * k, 0.32 * k, 7), _mat(SNOW), [
+    x,
+    y + 1.52 * k,
+    z,
+  ]);
+}
+function _tent(x, y, z, color, rot) {
+  return addObj(
+    new THREE.ConeGeometry(0.75, 0.9, 4),
+    _mat(color || ORANGE, color || ORANGE, 0.2),
+    [x, y + 0.45, z],
+    [0, rot || Math.PI / 4, 0],
+  );
+}
+function _flag(x, y, z) {
+  addObj(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), _mat(0xcccccc), [
+    x,
+    y + 0.7,
+    z,
+  ]);
+  return addObj(
+    new THREE.BoxGeometry(0.6, 0.36, 0.02),
+    _mat(ORANGE, ORANGE, 0.6),
+    [x + 0.3, y + 1.22, z],
+  );
+}
+function _peak(x, z) {
+  // Montaña principal + montañas secundarias
+  var r1 = (x * x + (z + 4) * (z + 4)) / 9;
+  var r2 = ((x + 6) * (x + 6) + (z + 7) * (z + 7)) / 6;
+  var r3 = ((x - 6.5) * (x - 6.5) + (z + 6) * (z + 6)) / 7;
+  return (
+    5.2 * Math.exp(-r1) +
+    3.2 * Math.exp(-r2) +
+    3.6 * Math.exp(-r3) +
+    _noise(x, z) * 0.5 -
+    0.3
+  );
+}
+
+function buildTitleScene() {
+  // Panorámica: la montaña, la cumbre con bandera y el camino de descenso en naranja
+  if (!tjs) return;
+  _baseScene("title", 0.035);
+  _sun(0xcfe4ff, 0.9, [6, 10, 6]);
+  _terrain(34, 26, 70, _peak, [0, 0, 0], 2.2);
+  var flag = _flag(0, _peak(0, -4) - 0.1, -4);
+  var steps = [];
+  for (var i = 0; i < 26; i++) {
+    var u = i / 25,
+      x = Math.sin(u * 5) * 1.6 * u + u * 3,
+      z = -4 + u * 7;
+    steps.push(
+      addObj(new THREE.SphereGeometry(0.08, 8, 8), _mat(ORANGE, ORANGE, 1.2), [
+        x,
+        _peak(x, z) + 0.12,
+        z,
+      ]),
+    );
+  }
+  _snow(500, 0.015, 0.004);
+  _cam(0, 5, 11, 0, 2.6, -3);
+  tjs.animCallbacks.push(function (t) {
+    flag.scale.x = 1 + Math.sin(t * 6) * 0.15;
+    for (var i = 0; i < steps.length; i++)
+      steps[i].material.emissiveIntensity =
+        0.4 + 1.2 * Math.max(0, Math.sin(t * 2 - i * 0.35));
+    tjs.camera.position.x = Math.sin(t * 0.12) * 3;
+    tjs.camera.lookAt(0, 2.6, -3);
+  });
+  _applyViewShift();
+}
+function buildCimaScene() {
+  // La cumbre: cordada de tres junto a la bandera, viento y nieve
+  if (!tjs) return;
+  _baseScene("cima", 0.045);
+  _sun(0xcfe4ff, 0.8, [5, 8, 4]);
+  var h = function (x, z) {
+    return (
+      2.2 * Math.exp(-(x * x + (z + 1) * (z + 1)) / 10) +
+      _noise(x, z) * 0.2 -
+      1.2
+    );
+  };
+  _terrain(30, 24, 60, h, [0, 0, 0], -0.4);
+  var flag = _flag(0.6, h(0.6, -1.2), -1.2);
+  var cl = _cordada([-1.6, 0, 0.2], 0.9, 0.25, h);
+  _snow(450, 0.02, 0.03);
+  _cam(0, 2.6, 5.8, 0, 1, -1);
+  tjs.animCallbacks.push(function (t) {
+    flag.scale.x = 1 + Math.sin(t * 8) * 0.2;
+    for (var i = 0; i < cl.length; i++)
+      cl[i].rotation.y = Math.sin(t * 0.7 + i) * 0.4;
+    tjs.camera.position.x = Math.sin(t * 0.2) * 0.8;
+    tjs.camera.lookAt(0, 1, -1);
+  });
+}
+function buildLaderaScene() {
+  // Ladera en la niebla: una bola naranja baja a pasos, siguiendo la pendiente
+  if (!tjs) return;
+  _baseScene("ladera", 0.06, 0x1c3046);
+  _sun(0xdce9f5, 0.5, [3, 8, 2]);
+  var h = function (x, z) {
+    return (
+      0.18 * (x * x * 0.35 + (z + 2) * (z + 2) * 0.12) +
+      _noise(x, z) * 0.15 -
+      1.2
+    );
+  };
+  _terrain(30, 26, 60, h, [0, 0, 0], 0.6);
+  var ball = addObj(
+    new THREE.SphereGeometry(0.22, 16, 16),
+    _mat(ORANGE, ORANGE, 0.9),
+    [0, 0, 0],
+  );
+  var marks = [];
+  for (var k = 0; k < 8; k++)
+    marks.push(
+      addObj(
+        new THREE.CylinderGeometry(0.1, 0.1, 0.03, 12),
+        _mat(0xffd2a8, ORANGE, 0.6),
+        [0, -10, 0],
+      ),
+    );
+  addLight("point", ORANGE, 1.5, [0, 2, 0], 6);
+  _snow(250, 0.012, 0.002);
+  _cam(0, 3.2, 6, 0, 0, -2);
+  tjs.animCallbacks.push(function (t) {
+    // descenso del gradiente discreto desde (4, 3) hacia el mínimo (0, -2)
+    var cyc = t % 9,
+      n = Math.floor(cyc),
+      fr = cyc - n,
+      e = Math.min(1, fr * 2);
+    var px = function (k) {
+        return 2.6 * Math.pow(0.6, k);
+      },
+      pz = function (k) {
+        return -2 + 3.6 * Math.pow(0.65, k);
+      };
+    var x = px(n) + (px(n + 1) - px(n)) * e,
+      z = pz(n) + (pz(n + 1) - pz(n)) * e;
+    ball.position.set(x, h(x, z) + 0.22 + Math.sin(e * Math.PI) * 0.3, z);
+    for (var k = 0; k < marks.length; k++) {
+      if (k <= n) marks[k].position.set(px(k), h(px(k), pz(k)) + 0.03, pz(k));
+      else marks[k].position.y = -10;
+    }
+  });
+}
+function buildGrietasScene() {
+  // Rama A · glaciar con grietas azules y la cordada saltándolas
+  if (!tjs) return;
+  _baseScene("grietas", 0.05);
+  _sun(0xdcefff, 0.9, [4, 9, 5]);
+  var h = function (x, z) {
+    return _noise(x * 0.6, z * 0.6) * 0.15 - (z < -3 ? (z + 3) * -0.25 : 0);
+  };
+  _terrain(30, 26, 50, h, [0, 0, 0], -5);
+  var cracks = [];
+  for (var i = 0; i < 6; i++) {
+    var c = addObj(
+      new THREE.BoxGeometry(3 + (i % 3), 0.06, 0.28),
+      _mat(0x0e3a66, ICE, 0.9),
+      [(i % 2 ? 1.5 : -1.2) + Math.sin(i) * 0.8, 0.04, 1.5 - i * 1.4],
+      [0, i % 2 ? 0.25 : -0.2, 0],
+    );
+    cracks.push(c);
+  }
+  // escalera de aluminio sobre una grieta
+  addObj(
+    new THREE.BoxGeometry(0.06, 0.06, 1.2),
+    _mat(0xcfd8e0),
+    [-0.25, 0.12, 0.1],
+  );
+  addObj(
+    new THREE.BoxGeometry(0.06, 0.06, 1.2),
+    _mat(0xcfd8e0),
+    [0.25, 0.12, 0.1],
+  );
+  var cl = _cordada([-0.9, 0.05, 1.6], 0.75, -0.6);
+  addLight("point", ICE, 1.5, [0, 1.5, -1], 8);
+  _snow(200, 0.015, 0.006);
+  _cam(0, 4.2, 6, 0, 0, -1.5);
+  tjs.animCallbacks.push(function (t) {
+    for (var i = 0; i < cracks.length; i++)
+      cracks[i].material.emissiveIntensity =
+        0.5 + 0.5 * Math.abs(Math.sin(t * 1.3 + i));
+    for (var k = 0; k < cl.length; k++)
+      cl[k].position.y = 0.05 + Math.max(0, Math.sin(t * 3 + k * 1.2)) * 0.12;
+  });
+}
+function buildAristaScene() {
+  // Rama B · cresta afilada con viento lateral
+  if (!tjs) return;
+  _baseScene("arista", 0.045);
+  _sun(0xcfe4ff, 0.9, [-6, 8, 4]);
+  var h = function (x, z) {
+    return 2.6 - Math.abs(x) * 1.3 + _noise(x, z) * 0.25 - 0.08 * z * z * 0.1;
+  };
+  _terrain(30, 26, 70, h, [0, -1.4, 0], 0.4);
+  var cl = [];
+  for (var i = 0; i < 3; i++) {
+    var z = 1.2 - i * 1.1;
+    cl.push(_climber(0, h(0, z) - 1.4, z, i === 1 ? 0xffb020 : ORANGE));
+  }
+  _rope([
+    new THREE.Vector3(0, h(0, 1.2) - 0.85, 1.2),
+    new THREE.Vector3(0, h(0, 0.1) - 0.85, 0.1),
+    new THREE.Vector3(0, h(0, -1) - 0.85, -1),
+  ]);
+  _snow(500, 0.008, 0.09, 0xdff1ff, 0.06);
+  _cam(3.2, 2.8, 4.6, 0, 0.8, -1);
+  tjs.animCallbacks.push(function (t) {
+    for (var k = 0; k < cl.length; k++)
+      cl[k].rotation.z = Math.sin(t * 2.2 + k) * 0.08;
+    tjs.camera.position.y = 2.8 + Math.sin(t * 0.5) * 0.2;
+    tjs.camera.lookAt(0, 0.8, -1);
+  });
+}
+function buildRefugioScene() {
+  // Refugio de piedra con luz cálida, humo y pinos
+  if (!tjs) return;
+  _baseScene("refugio", 0.05);
+  _sun(0xbcd4f0, 0.6, [5, 8, 5]);
+  var h = function (x, z) {
+    return _noise(x * 0.5, z * 0.5) * 0.3 + Math.max(0, -z - 3) * 0.35;
+  };
+  _terrain(30, 26, 50, h, [0, 0, 0], -2);
+  addObj(new THREE.BoxGeometry(2.4, 1.3, 1.8), _mat(0x6b6f78), [0, 0.65, -1.5]);
+  addObj(
+    new THREE.ConeGeometry(1.9, 0.9, 4),
+    _mat(0x7a2e12),
+    [0, 1.75, -1.5],
+    [0, Math.PI / 4, 0],
+  );
+  addObj(
+    new THREE.BoxGeometry(0.3, 0.8, 0.3),
+    _mat(0x55585e),
+    [0.7, 2.1, -1.7],
+  );
+  var win = addObj(
+    new THREE.BoxGeometry(0.5, 0.4, 0.04),
+    _mat(0xffc070, 0xff9a3a, 1.4),
+    [-0.55, 0.8, -0.58],
+  );
+  addObj(
+    new THREE.BoxGeometry(0.5, 0.85, 0.04),
+    _mat(0x5a3a22),
+    [0.5, 0.43, -0.58],
+  );
+  var fire = addLight("point", 0xff9a3a, 2.2, [-0.5, 0.9, 0.2], 6);
+  _pine(-3.2, h(-3.2, -2), -2, 1.2);
+  _pine(3.4, h(3.4, -2.5), -2.5, 1.4);
+  _pine(-4.5, h(-4.5, -4), -4, 1.6);
+  _pine(4.8, h(4.8, -0.5), -0.5, 1);
+  // humo de la chimenea
+  var smoke = [];
+  for (var s = 0; s < 14; s++)
+    smoke.push(
+      addObj(
+        new THREE.SphereGeometry(0.12, 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: 0xc8d3dd,
+          transparent: true,
+          opacity: 0.4,
+        }),
+        [0.7, 2.5, -1.7],
+      ),
+    );
+  _snow(220, 0.012, 0.003);
+  _cam(0.5, 2.2, 5.5, 0, 1, -1.5);
+  tjs.animCallbacks.push(function (t) {
+    win.material.emissiveIntensity =
+      1.1 + Math.sin(t * 9) * 0.15 + Math.sin(t * 3.3) * 0.15;
+    fire.intensity = 1.9 + Math.sin(t * 7) * 0.3;
+    for (var s = 0; s < smoke.length; s++) {
+      var u = (t * 0.25 + s / smoke.length) % 1;
+      smoke[s].position.set(
+        0.7 + u * 1.2 + Math.sin(u * 6 + s) * 0.15,
+        2.5 + u * 2.5,
+        -1.7,
+      );
+      smoke[s].scale.setScalar(0.6 + u * 2);
+      smoke[s].material.opacity = 0.45 * (1 - u);
+    }
+  });
+}
+function buildTormentaScene() {
+  // Rama C · tormenta: nieve cruzada, relámpagos y dos curvas (una persigue el ruido)
+  if (!tjs) return;
+  _baseScene("tormenta", 0.06, 0x101a26);
+  var amb = addLight("ambient", 0xb8d4ff, 0.15);
+  _sun(0x8fa8c8, 0.4, [-4, 8, 3]);
+  var h = function (x, z) {
+    return _noise(x, z) * 0.6 + Math.max(0, -z - 2) * 0.5 - 1;
+  };
+  _terrain(30, 26, 60, h, [0, 0, 0], 0.5);
+  // puntos de datos (piedras) y dos curvas: suave (generaliza) y nerviosa (sobreajusta)
+  var xs = [],
+    ys = [];
+  for (var i = 0; i < 11; i++) {
+    var x = -3 + i * 0.6,
+      y = 1.6 + 0.6 * Math.sin(x * 0.7) + Math.sin(i * 12.9) * 0.35;
+    xs.push(x);
+    ys.push(y);
+    addObj(new THREE.SphereGeometry(0.08, 8, 8), _mat(SNOW, SNOW, 0.6), [
+      x,
+      y,
+      -1,
+    ]);
+  }
+  var smooth = [],
+    wild = [];
+  for (var k = 0; k <= 120; k++) {
+    var xx = -3 + (k / 120) * 6;
+    smooth.push(new THREE.Vector3(xx, 1.6 + 0.6 * Math.sin(xx * 0.7), -1));
+    // interpolación que pasa por todos los puntos y oscila entre ellos
+    var j = Math.min(9, Math.floor((xx + 3) / 0.6)),
+      f = (xx + 3) / 0.6 - j;
+    wild.push(
+      new THREE.Vector3(
+        xx,
+        ys[j] +
+          (ys[j + 1] - ys[j]) * f +
+          Math.sin(f * Math.PI) * (j % 2 ? 0.45 : -0.45),
+        -1,
+      ),
+    );
+  }
+  _rope(smooth, ICE);
+  var wl = _rope(wild, ORANGE);
+  _snow(900, 0.05, 0.12, 0xe8f2ff, 0.06);
+  _cam(0, 2, 5, 0, 1.5, -1);
+  tjs.animCallbacks.push(function (t) {
+    var flash = Math.pow(
+      Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 5.3)),
+      12,
+    );
+    amb.intensity = 0.15 + flash * 2.2;
+    wl.material.color.setHex(Math.sin(t * 6) > 0 ? ORANGE : 0xff4d1a);
+    tjs.camera.position.x = Math.sin(t * 13) * 0.03;
+  });
+}
+function buildBosqueScene() {
+  // Rama D · bosque de pinos en la niebla con huellas que se desvían
+  if (!tjs) return;
+  _baseScene("bosque", 0.08, 0x142536);
+  _sun(0xcfe0f0, 0.5, [3, 8, 4]);
+  var h = function (x, z) {
+    return _noise(x * 0.5, z * 0.5) * 0.25;
+  };
+  _terrain(30, 26, 40, h, [0, 0, 0], -3);
+  for (var i = 0; i < 26; i++) {
+    var x = Math.sin(i * 7.3) * 6,
+      z = -8 + ((i * 3.7) % 10);
+    if (Math.abs(x) < 1) x += x < 0 ? -1.4 : 1.4;
+    _pine(x, h(x, z), z, 0.9 + (i % 4) * 0.25);
+  }
+  var prints = [];
+  for (var k = 0; k < 16; k++) {
+    var pz = 2 - k * 0.55,
+      px = (k % 2 ? 0.12 : -0.12) + (k > 7 ? (k - 7) * 0.35 : 0);
+    prints.push(
+      addObj(
+        new THREE.CylinderGeometry(0.07, 0.09, 0.02, 10),
+        _mat(0x8fb3d9, ORANGE, 0),
+        [px, h(px, pz) + 0.02, pz],
+      ),
+    );
+  }
+  var lamp = addLight("point", ORANGE, 1.2, [0, 1, 1], 5);
+  _snow(200, 0.01, 0.002);
+  _cam(0, 2, 5.5, 0, 0.6, -3);
+  tjs.animCallbacks.push(function (t) {
+    for (var k = 0; k < prints.length; k++)
+      prints[k].material.emissiveIntensity =
+        Math.max(0, Math.sin(t * 2 - k * 0.5)) * 0.9;
+    lamp.position.x = Math.sin(t * 0.6) * 0.6;
+  });
+}
+function buildCampamentoScene() {
+  // Campamento base en el valle: tiendas, hoguera y las montañas detrás
+  if (!tjs) return;
+  _baseScene("campamento", 0.035);
+  _sun(0xcfe4ff, 0.7, [5, 9, 5]);
+  var h = function (x, z) {
+    var back = Math.max(0, -z - 4);
+    return (
+      back * back * 0.18 +
+      _noise(x * 0.7, z) * 0.3 * Math.min(1, back) +
+      _noise(x * 0.3, z * 0.3) * 0.08
+    );
+  };
+  _terrain(36, 30, 70, h, [0, 0, 0], 2.5);
+  _tent(-2.2, 0, -1.2, ORANGE, 0.5);
+  _tent(2.3, 0, -1.6, 0xffb020, 0.9);
+  _tent(0.4, 0, -3.2, ORANGE, 0.2);
+  addObj(
+    new THREE.CylinderGeometry(0.35, 0.4, 0.1, 10),
+    _mat(0x333333),
+    [0, 0.05, 0.3],
+  );
+  var flame = addObj(
+    new THREE.ConeGeometry(0.22, 0.6, 8),
+    _mat(0xffa040, 0xff6a00, 1.6),
+    [0, 0.38, 0.3],
+  );
+  var fire = addLight("point", 0xff8a33, 2.5, [0, 0.8, 0.3], 7);
+  _flag(3.4, 0, -0.4);
+  _climber(-0.9, 0, 0.6);
+  _climber(0.9, 0, 0.7, 0xffb020);
+  _snow(150, 0.01, 0.002);
+  _cam(0, 2.4, 6.5, 0, 1, -2);
+  tjs.animCallbacks.push(function (t) {
+    flame.scale.set(1 + Math.sin(t * 11) * 0.1, 1 + Math.sin(t * 7) * 0.2, 1);
+    fire.intensity = 2.2 + Math.sin(t * 9) * 0.4;
+    tjs.camera.position.x = Math.sin(t * 0.15) * 1.2;
+    tjs.camera.lookAt(0, 1, -2);
+  });
+}
+function buildVictoryScene() {
+  // Amanecer sobre el valle: sol naranja, bandera y confeti de nieve dorada
+  if (!tjs) return;
+  _baseScene("victory", 0.025, 0x152238);
+  _sun(0xffc488, 1.1, [0, 4, -10]);
+  _terrain(
+    40,
+    34,
+    70,
+    function (x, z) {
+      return _peak(x * 0.9, z + 1) * 0.9 - 0.4;
+    },
+    [0, 0, -2],
+    2,
+  );
+  var sun = addObj(
+    new THREE.SphereGeometry(1.3, 24, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffa04a }),
+    [0, -1, -16],
+  );
+  _tent(-1.5, 0, 2, ORANGE, 0.4);
+  _tent(1.6, 0, 1.6, 0xffb020, 0.8);
+  _flag(0, 0, 2.5);
+  _snow(500, 0.012, 0.002, 0xffd27a, 0.08);
+  _cam(0, 2.6, 8, 0, 2.2, -4);
+  tjs.animCallbacks.push(function (t) {
+    sun.position.y = Math.min(5.5, -1 + t * 0.6);
+  });
+}
+function buildGameOverScene() {
+  // Alud: blanco total y nieve cayendo a toda velocidad
+  if (!tjs) return;
+  _baseScene("gameover", 0.08, 0x1a1f2a);
+  addLight("point", 0xff3b3b, 2, [0, 3, 1], 8);
+  _terrain(
+    30,
+    26,
+    40,
+    function (x, z) {
+      return Math.max(0, -z) * 0.6 + _noise(x, z) * 0.3;
+    },
+    [0, -1, 0],
+    -5,
+  );
+  var blocks = [];
+  for (var i = 0; i < 24; i++)
+    blocks.push(
+      addObj(
+        new THREE.DodecahedronGeometry(0.2 + (i % 4) * 0.08, 0),
+        _mat(SNOW),
+        [0, 0, 0],
+      ),
+    );
+  _snow(1200, 0.09, 0.02, 0xffffff, 0.08);
+  _cam(0, 2.2, 6, 0, 1.4, -2);
+  tjs.animCallbacks.push(function (t) {
+    for (var i = 0; i < blocks.length; i++) {
+      var u = (t * 0.35 + i / blocks.length) % 1;
+      blocks[i].position.set(Math.sin(i * 4.1) * 3.5, 5 - u * 5.5, -6 + u * 8);
+      blocks[i].rotation.x = t * 2 + i;
+    }
+  });
+}
+function buildBranchScene() {
+  // Bifurcación: dos sendas marcadas y un poste con dos flechas
+  if (!tjs) return;
+  _baseScene("branch", 0.05);
+  _sun(0xcfe4ff, 0.8, [4, 8, 5]);
+  _terrain(
+    30,
+    26,
+    40,
+    function (x, z) {
+      return _noise(x * 0.5, z * 0.5) * 0.2 + Math.max(0, -z - 5) * 0.4;
+    },
+    [0, 0, 0],
+    -3,
+  );
+  addObj(
+    new THREE.BoxGeometry(0.5, 0.04, 9),
+    _mat(0xffd2a8, ORANGE, 0.5),
+    [-1.8, 0.12, -3],
+    [0, 0.4, 0],
+  );
+  addObj(
+    new THREE.BoxGeometry(0.5, 0.04, 9),
+    _mat(0xd6ecff, ICE, 0.6),
+    [1.8, 0.12, -3],
+    [0, -0.4, 0],
+  );
+  addObj(
+    new THREE.CylinderGeometry(0.06, 0.06, 1.8, 8),
+    _mat(0x6b4a2e),
+    [0, 0.9, 0.5],
+  );
+  var l = addObj(
+    new THREE.BoxGeometry(0.9, 0.22, 0.05),
+    _mat(ORANGE, ORANGE, 0.6),
+    [-0.45, 1.55, 0.5],
+    [0, 0, 0.12],
+  );
+  var r = addObj(
+    new THREE.BoxGeometry(0.9, 0.22, 0.05),
+    _mat(ICE, ICE, 0.6),
+    [0.45, 1.25, 0.5],
+    [0, 0, -0.12],
+  );
+  _pine(-4, 0, -4, 1.3);
+  _pine(4.2, 0, -4.5, 1.5);
+  _snow(250, 0.015, 0.004);
+  _cam(0, 2.4, 5.5, 0, 0.8, -3);
+  tjs.animCallbacks.push(function (t) {
+    l.material.emissiveIntensity = 0.4 + Math.abs(Math.sin(t * 2)) * 0.6;
+    r.material.emissiveIntensity = 0.4 + Math.abs(Math.cos(t * 2)) * 0.6;
+  });
+}
+
+// En pantallas anchas, desplaza la imagen 3D hacia el hueco libre a la derecha del panel
+function _applyViewShift() {
+  if (!tjs) return;
+  var W = window.innerWidth,
+    H = window.innerHeight,
+    wrapLeft = Math.max(20, (W - 1400) / 2),
+    appRight = wrapLeft + 960;
+  if (W - appRight >= 300) tjs.camera.setViewOffset(W, H, -Math.round(appRight / 2), 0, W, H);
+  else tjs.camera.clearViewOffset();
+  tjs.camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", _applyViewShift);
+
+// === UPDATE SCENE: según pantalla y paso ===
+function updateThreeScene() {
+  if (!tjs || !threeEnabled) return;
+  var target;
+  if (state.screen === "title" || state.screen === "intro") target = "title";
+  else if (state.screen === "gameover") target = "gameover";
+  else {
+    var s = state.step;
+    if (s >= 17) target = "victory";
+    else if (s === 6 || s === 11) target = "branch";
+    else if (s <= 2) target = "cima";
+    else if (s <= 5) target = "ladera";
+    else if (s <= 8) target = state.branch1 === "B" ? "arista" : "grietas";
+    else if (s <= 10) target = "refugio";
+    else if (s <= 13) target = state.branch2 === "D" ? "bosque" : "tormenta";
+    else target = "campamento";
+  }
+  if (tjs.currentScene === target) return;
+  var map = {
+    title: buildTitleScene,
+    cima: buildCimaScene,
+    ladera: buildLaderaScene,
+    grietas: buildGrietasScene,
+    arista: buildAristaScene,
+    refugio: buildRefugioScene,
+    tormenta: buildTormentaScene,
+    bosque: buildBosqueScene,
+    campamento: buildCampamentoScene,
+    victory: buildVictoryScene,
+    gameover: buildGameOverScene,
+    branch: buildBranchScene,
+  };
+  map[target]();
+  _applyViewShift();
+  var app = document.getElementById("app");
+  if (app) {
+    var glow = {
+      grietas: "rgba(127,184,224,.3)",
+      arista: "rgba(127,184,224,.3)",
+      refugio: "rgba(255,154,58,.25)",
+      tormenta: "rgba(140,170,220,.3)",
+      campamento: "rgba(255,138,51,.25)",
+      gameover: "rgba(255,59,59,.3)",
+      victory: "rgba(255,196,136,.3)",
+    };
+    app.style.boxShadow =
+      "0 0 60px " + (glow[target] || "rgba(255,122,26,.18)");
+  }
+}
+
+</script>
+</body>
+</html>

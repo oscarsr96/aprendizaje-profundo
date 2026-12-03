@@ -3,7 +3,7 @@ SK='/Users/oscarsanchezrueda/.claude/skills/generar-escape-room-quiz/'
 md=open(SK+'plantilla-referencia-quiz.md').read()
 css_blocks=re.findall(r'```css\n(.*?)```',md,re.S)
 css='\n'.join(css_blocks)
-css=re.sub(r':root\{[^}]*\}',':root{--bg:#0a0f0a;--panel:rgba(13,26,13,.92);--text:#80d4a0;--accent:#00ff41;--success:#4ade80;--error:#ef4444;--border:#1f5f2f;--code-bg:rgba(5,12,5,.92);--code-text:#00ff41}',css,1)
+css=re.sub(r':root\{(?:[^{}]|\{[A-Z_]+\})*\}',':root{--bg:#0a0f0a;--panel:rgba(13,26,13,.92);--text:#80d4a0;--accent:#00ff41;--success:#4ade80;--error:#ef4444;--border:#1f5f2f;--code-bg:rgba(5,12,5,.92);--code-text:#00ff41}',css,1)
 for a,b in [('rgba(255,107,53','rgba(0,255,65'),('#ff8c5a','#5cff85'),('rgba(61,42,26','rgba(10,40,18'),('rgba(45,31,20','rgba(6,24,10')]:
     css=css.replace(a,b)
 css=css.replace('button{font-family:\'Press Start 2P\',monospace;background:var(--accent);color:#fff','button{font-family:\'Press Start 2P\',monospace;background:var(--accent);color:#031a08')
@@ -56,6 +56,16 @@ a='  shared4 = _pickByTier(available, 3, 3, rng);\n}'
 assert a in fixed; fixed=fixed.replace(a,'  shared4 = _pickByTier(available, 3, 3, rng);\n  _assignRooms();\n}')
 import sys
 BANK=sys.argv[1] if len(sys.argv)>1 else 'tema4-preguntas.js'; UI=sys.argv[2] if len(sys.argv)>2 else 'tema4-ui.js'; OUTF=sys.argv[3] if len(sys.argv)>3 else 'escape-room-tema4.html'; SALTW=sys.argv[4] if len(sys.argv)>4 else 'NEXUS_T4_AP26'; PFX=sys.argv[5] if len(sys.argv)>5 else 'AIA'; TITLE=sys.argv[6] if len(sys.argv)>6 else 'Protocolo NEXUS · Escape Room Tema 4'; DESC=sys.argv[7] if len(sys.argv)>7 else 'Escape room del Tema 4 de Aprendizaje Profundo (CUNEF): redes convolucionales, RNN/LSTM y atención y Transformers.'
+PAL=sys.argv[8] if len(sys.argv)>8 else None
+if PAL:
+    import json
+    P=json.load(open(PAL))
+    # P: root (css vars), accent_rgb ("r,g,b"), accent_light (#hex), btn_text (#hex), panel_rgb ("r,g,b" fondo panel), fog ("0x......")
+    css=re.sub(r':root\{(?:[^{}]|\{[A-Z_]+\})*\}',':root{'+P['root']+'}',css,1)
+    css=css.replace('rgba(0,255,65','rgba('+P['accent_rgb']).replace('#5cff85',P['accent_light']).replace('#031a08',P['btn_text'])
+    resp=resp.replace('rgba(4,10,5','rgba('+P['panel_rgb']).replace('rgba(0,255,65','rgba('+P['accent_rgb'])
+    css=css.replace('rgba(10,40,18','rgba('+P['panel_rgb']).replace('rgba(6,24,10','rgba('+P['panel_rgb'])
+    fixed=fixed.replace('scene.fog = new THREE.FogExp2(0x0a0f0a, 0.035);','scene.fog = new THREE.FogExp2('+P['fog']+', 0.035);')
 bank=open(BANK).read(); ui=open(UI).read()
 html='''<!DOCTYPE html>
 <html lang="es">

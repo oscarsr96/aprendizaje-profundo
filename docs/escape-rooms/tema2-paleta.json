@@ -1,0 +1,8 @@
+{
+  "root": "--bg:#0b1724;--panel:rgba(12,28,46,.93);--text:#dbe9f5;--accent:#ff7a1a;--success:#4ade80;--error:#f87171;--border:#3d6f96;--code-bg:rgba(6,16,28,.92);--code-text:#9fd3ff",
+  "accent_rgb": "255,122,26",
+  "accent_light": "#ffa15c",
+  "btn_text": "#1a0c02",
+  "panel_rgb": "8,20,34",
+  "fog": "0x0b1724"
+}
