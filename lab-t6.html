@@ -88,7 +88,7 @@
         Ajusta un modelo preentrenado (<em>DistilBERT</em>) para clasificar el
         <em>sentimiento</em> de críticas de cine. Con muy pocos datos y una
         época verás el poder del <strong>transfer learning</strong> en NLP —
-        todo en Keras/TensorFlow con 🤗 Transformers.
+        todo en Keras con KerasHub.
       </p>
 
       <div class="actions">
@@ -103,7 +103,7 @@
           Descargar notebook (.ipynb)
         </a>
       </div>
-      <div class="meta-row">Keras · TensorFlow · 🤗 Transformers · DistilBERT · IMDB</div>
+      <div class="meta-row">Keras · KerasHub · DistilBERT · 🤗 Datasets · IMDB</div>
 
       <div class="warn">
         ⚡ <strong>Usa GPU</strong>: en Colab, <em>Entorno de ejecución → Cambiar
@@ -114,7 +114,7 @@
       <div class="band"><span class="num">— QUÉ VAS A HACER —</span><span class="rule"></span></div>
       <ul class="steps">
         <li><span class="n">01</span><div>Cargar un dataset de texto etiquetado (<strong>IMDB</strong>: crítica → positiva/negativa).</div></li>
-        <li><span class="n">02</span><div><strong>Tokenizar</strong> el texto con el tokenizer del modelo preentrenado.</div></li>
+        <li><span class="n">02</span><div><strong>Tokenizar</strong> el texto con el preprocesador del modelo preentrenado.</div></li>
         <li><span class="n">03</span><div>Cargar <code>DistilBERT</code> con una <strong>cabeza de clasificación</strong> (2 clases).</div></li>
         <li><span class="n">04</span><div><strong>Fine-tuning</strong> con <code>model.fit</code> y un learning rate pequeño (2e-5).</div></li>
         <li><span class="n">05</span><div><strong>Probar</strong> el modelo con tus propias frases.</div></li>
@@ -124,13 +124,13 @@
       <div class="cols">
         <div class="infocard">
           <h3>En Google Colab (recomendado)</h3>
-          <p>Pulsa <strong>Abrir en Google Colab</strong>, activa la GPU y ejecuta las celdas. La primera instala <code>transformers</code> y <code>datasets</code>.</p>
+          <p>Pulsa <strong>Abrir en Google Colab</strong>, activa la GPU y ejecuta las celdas. <code>keras-hub</code> y <code>datasets</code> ya vienen instalados en Colab.</p>
         </div>
         <div class="infocard">
           <h3>En tu ordenador</h3>
           <p>Descarga el <code>.ipynb</code>. Necesitas Python 3, y con GPU va mucho mejor:</p>
           <pre class="code"><span class="cm"># entorno local</span>
-pip install transformers datasets tensorflow
+pip install keras-hub datasets tensorflow
 jupyter notebook</pre>
         </div>
       </div>
